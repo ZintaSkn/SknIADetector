@@ -46,8 +46,9 @@ ol,ul{margin:4px 0;padding-left:22px}li{margin:3px 0}
  <div class="depot" id="depot">Déposez un fichier ici ou cliquez pour le choisir<input type="file" id="fichier" class="cache" accept=".docx,.pdf,.tex,.zip,.txt,.md"></div>
  <div class="ligne"><input type="url" id="lien" placeholder="ou collez un lien Google Docs partagé (https://docs.google.com/document/d/...)"><button id="btnLien">Analyser le lien</button></div>
  <div class="ligne"><label><input type="checkbox" id="web" checked> Rechercher aussi sur le web (Wikipédia, OpenAlex, HAL)</label></div>
- <div class="ligne"><label><input type="radio" name="mode" value="standard" checked> Standard : jusqu'à 400 phrases testées, 4 min au plus</label>
-  <label><input type="radio" name="mode" value="approfondi"> Approfondi : jusqu'à 3 000 phrases, 30 min au plus (avant dépôt)</label></div>
+ <div class="ligne"><label><input type="radio" name="mode" value="standard" checked> Standard : jusqu'à 400 phrases testées sur le web (recherche web : 4 min au plus)</label>
+  <label><input type="radio" name="mode" value="approfondi"> Approfondi : jusqu'à 3 000 phrases (recherche web : 30 min au plus, avant dépôt)</label></div>
+ <p class="sous" style="margin:6px 0 0;font-size:13px">Durée totale : comptez quelques minutes de plus pour la vérification des références et la comparaison par le sens, selon la longueur du document et la connexion.</p>
  <div class="progression cache" id="prog"><i></i></div>
  <div class="journal" id="journal"></div>
 </div>
@@ -136,7 +137,7 @@ function afficher(t) {
    <div class="c ${couleurSim(c.similitude, c.cible, c.seuilCAMES)}"><div class="v">${pct(c.similitude)}</div><div class="l">Similitude (seuil CAMES ${c.seuilCAMES} %)</div></div>
    <div class="c ${couleurSim(c.horsCitationsBiblio, c.cible, c.seuilCAMES)}"><div class="v">${pct(c.horsCitationsBiblio)}</div><div class="l">Hors citations et bibliographie</div></div>
    <div class="c ${c.reformulation > 0 ? 'jaune' : 'vert'}"><div class="v">${pct(c.reformulation)}</div><div class="l">Dont reformulations légères</div></div>
-   <div class="c ${couleurIA(c.ia)}"><div class="v">${pct(c.ia)}</div><div class="l">Texte avec marques d'écriture IA</div></div>
+   <div class="c ${c.ia == null ? '' : couleurIA(c.ia)}"><div class="v">${c.ia == null ? 'non calculé' : pct(c.ia)}</div><div class="l">${c.ia == null ? 'Taux IA (voir la couverture)' : "Texte avec marques d'écriture IA"}</div></div>
    <div class="c ${c.residus ? 'rouge' : 'vert'}"><div class="v">${c.residus}</div><div class="l">Résidus d'outil d'IA</div></div>
    <div class="c ${c.phrasesSens ? (c.traduction > 0 ? 'rouge' : 'jaune') : 'vert'}"><div class="v">${pct(c.sens || 0)}</div><div class="l">Traductions et paraphrases (${c.phrasesSens || 0} phrase(s), compté à part)</div></div>
    <div class="c ${c.partiesAtypiques ? 'jaune' : 'vert'}"><div class="v">${c.partiesAtypiques || 0}</div><div class="l">Partie(s) au style atypique</div></div>`;

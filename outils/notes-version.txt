@@ -1,0 +1,11 @@
+Corrections issues d'un audit de la version 1.3.0 :
+- document vide ou presque refuse (il etait declare conforme) ;
+- taux IA non calcule sous 150 mots de prose ou hors du francais (le modele n'est valide qu'en francais) ;
+- notes de bas de page et de fin des fichiers Word analysees ;
+- fichiers .txt et .tex en Windows-1252 ou UTF-16 lus correctement ;
+- sans recherche web, le bilan indique « Analyse limitee au corpus local » au lieu de « Conforme » ;
+- identifiant conforme aux regles de Wikipedia : la recherche n'est plus ralentie ;
+- nombre de pages Word corrige quand Word ne l'a pas mis a jour ;
+- archive .zip LaTeX piegee refusee avant decompression ;
+- rapports supprimes apres 30 jours (reglable).
+Version Windows sans installation (modele inclus) : SknIADetector-1.3.1-windows.zip. Version standard (Node.js 20+) : SknIADetector-1.3.1.zip.

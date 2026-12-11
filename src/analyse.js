@@ -1,6 +1,6 @@
 // Enchaîne extraction, similarité, marques IA et propositions de réécriture.
-import { extraire } from './extraction.js';
-import { zonesCitations, debutBibliographie } from './texte.js';
+import { extraire, ErreurExtraction } from './extraction.js';
+import { zonesCitations, debutBibliographie, compterMots } from './texte.js';
 import { analyserIA } from './marquesIA.js';
 import { indexerCorpus, sourcesWeb, comparer, archiverSoumission } from './similarite.js';
 import { conseils, planReduction, correctionsSures, modeleDeclaration } from './reecriture.js';
@@ -8,7 +8,10 @@ import { config } from './config.js';
 import { extraireReferences, verifierReferences, coherenceCitations } from './references.js';
 import { apa, iso690 } from './citations.js';
 import { rupturesStyle } from './ruptures.js';
-import { similitudeSens, sourcesTraduction, modelePresent, telechargerModele } from './semantique.js';
+import { similitudeSens, sourcesTraduction, modelePresent, telechargerModele, langue } from './semantique.js';
+
+export const MOTS_MIN = 50;      // en dessous, aucune analyse : document vide, scanné ou presque
+export const IA_MOTS_MIN = 150;  // en dessous, le taux IA n'est pas calculé
 
 export async function analyserDocument(source, { nomFichier, web = true, approfondi = false, journal = () => {} } = {}) {
   const t0 = Date.now();
@@ -20,8 +23,16 @@ export async function analyserDocument(source, { nomFichier, web = true, approfo
   const bib = debutBibliographie(texte);
   const finProse = bib >= 0 ? bib : texte.length;
 
+  const motsDocument = compterMots(texte);
+  if (motsDocument < MOTS_MIN) throw new ErreurExtraction(`${doc.nom} : ${motsDocument} mot(s) lisible(s) seulement. Il en faut au moins ${MOTS_MIN} pour une analyse (document vide, image ou protégé ?).`);
+
   journal('Repérage des marques d\'écriture IA');
   const ia = analyserIA(texte, { finProse, zonesCitations: citations });
+  // Le modèle a été appris sur des fenêtres d'environ 250 mots de prose française : hors de ce cadre, son taux ne veut rien dire.
+  const langueDoc = langue(texte.slice(0, finProse).slice(0, 200000));
+  if (ia.motsAnalyses < IA_MOTS_MIN) ia.nonCalcule = `texte trop court (${ia.motsAnalyses} mots de prose, il en faut ${IA_MOTS_MIN})`;
+  else if (langueDoc !== 'fr') ia.nonCalcule = `document ${langueDoc === 'en' ? 'en anglais' : "dans une autre langue que le français"} : le modèle n'a été validé que sur des textes français`;
+  if (ia.nonCalcule) ia.tauxIA = null;
 
   journal('Indexation du corpus local');
   const index = await indexerCorpus(journal);

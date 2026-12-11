@@ -30,8 +30,8 @@ footer{margin-top:56px;color:var(--doux);font-size:.88rem;border-top:1px solid v
 
 <h1>SknIADetector</h1>
 <p class="accroche">Un logiciel à installer sur votre ordinateur pour mesurer le taux de similitude et repérer les marques d'écriture IA dans un mémoire ou une thèse, avant le dépôt. Vos documents ne quittent pas votre machine.</p>
-<p><a class="bouton" href="https://github.com/ZintaSkn/SknIADetector/releases/download/v1.3.0/SknIADetector-1.3.0-windows.zip" download>Télécharger pour Windows (184 Mo, sans installation)</a></p>
-<p class="petit">Décompressez, puis double-cliquez sur « Lancer SknIADetector.cmd ». Le modèle multilingue est inclus : tout fonctionne hors ligne sauf la recherche web. Pour macOS ou Linux : <a href="https://github.com/ZintaSkn/SknIADetector/releases/download/v1.3.0/SknIADetector-1.3.0.zip" download>version standard (193 Ko)</a>, qui nécessite Node.js 20 ou plus récent et télécharge le modèle (118 Mo) à la première analyse.</p>
+<p><a class="bouton" href="https://github.com/ZintaSkn/SknIADetector/releases/download/v1.3.1/SknIADetector-1.3.1-windows.zip" download>Télécharger pour Windows (184 Mo, sans installation)</a></p>
+<p class="petit">Décompressez, puis double-cliquez sur « Lancer SknIADetector.cmd ». Le modèle multilingue est inclus : tout fonctionne hors ligne sauf la recherche web. Pour macOS ou Linux : <a href="https://github.com/ZintaSkn/SknIADetector/releases/download/v1.3.1/SknIADetector-1.3.1.zip" download>version standard (193 Ko)</a>, qui nécessite Node.js 20 ou plus récent et télécharge le modèle (118 Mo) à la première analyse.</p>
 
 <h2>Ce qu'il fait</h2>
 <div class="grille">
@@ -96,7 +96,7 @@ footer{margin-top:56px;color:var(--doux);font-size:.88rem;border-top:1px solid v
 <h2>Limites</h2>
 <ul>
  <li>La similitude n'est mesurée que sur les sources consultées. Les bases privées de Compilatio ou de Turnitin, les mémoires non publiés et les articles payants ne sont pas couverts : un taux bas ici ne garantit pas un taux bas sur la plateforme de votre établissement. Ajoutez les documents de votre domaine dans le dossier <code>corpus</code> pour réduire l'écart.</li>
- <li>Le modèle IA a été évalué sur des résumés universitaires. Sur d'autres genres de texte, sa précision n'est pas mesurée.</li>
+ <li>Le modèle IA a été évalué sur des résumés universitaires en français. Sur d'autres genres de texte, sa précision n'est pas mesurée ; pour un texte de moins de 150 mots ou dans une autre langue, le taux IA n'est pas calculé.</li>
  <li>Le seuil de 20 % vient du Guide d'évaluation des enseignants-chercheurs et chercheurs (GEE-CC) 2024-2028 du CAMES. Le CAMES ne fixe aucun seuil pour le texte généré par IA.</li>
  <li>Le logiciel propose de citer ou de reformuler en gardant la référence. Il n'aide pas à tromper un détecteur.</li>
 </ul>
@@ -121,5 +121,5 @@ npm start</code></pre>
 <h2>Confidentialité</h2>
 <p>L'analyse se fait sur votre ordinateur. Si vous cochez la recherche web, seuls des extraits de phrases sont envoyés à Wikipédia, HAL, OpenAlex et theses.fr (et à CORE si vous configurez une clé), et les références de la bibliographie à Crossref, HAL, OpenLibrary et doi.org. La comparaison par le sens (traductions, paraphrases) se fait entièrement sur votre ordinateur. La réécriture assistée par IA est facultative, désactivée par défaut, et demande votre accord explicite avant d'envoyer un passage.</p>
 
-<footer>SknIADetector 1.3.0, décembre 2026. Fondé sur le guide d'écriture sknhumanizer.</footer>
+<footer>SknIADetector 1.3.1, décembre 2026. Fondé sur le guide d'écriture sknhumanizer.</footer>
 </main></body></html>

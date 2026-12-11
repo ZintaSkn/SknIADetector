@@ -15,12 +15,12 @@ import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { pipeline } from 'node:stream/promises';
 import { Transform } from 'node:stream';
-import JSZip from 'jszip';
 import { analyserDocument } from './analyse.js';
-import { ecrireSorties, ecrireReecriture, resume, bilan } from './sorties.js';
+import { ecrireSorties, ecrireReecriture, resume, bilan, purgerRapports } from './sorties.js';
 import { mettreAJourMarqueurs, listerCandidats, appliquerValidation, etatMiseAJour } from './miseAJour.js';
 import { passagesAReecrire, reecrireAvecClaude } from './reecriture.js';
 import { config, chemin } from './config.js';
+import { deziperLatex } from './archives.js';
 
 const cfg = config();
 const PORT = cfg.port || 8765;
@@ -67,28 +67,6 @@ function limiteur(max) {
       else cb(null, chunk);
     }
   });
-}
-
-// Projet LaTeX en .zip : seuls les fichiers texte LaTeX sont extraits, dans un dossier temporaire.
-async function deziperLatex(fichierZip, dossier) {
-  const zip = await JSZip.loadAsync(fs.readFileSync(fichierZip));
-  const entrees = Object.values(zip.files).filter(f => !f.dir);
-  if (entrees.length > 5000) throw new ErreurClient(400, 'Archive refusée : plus de 5000 fichiers.');
-  const racine = path.resolve(dossier);
-  let total = 0, principal = null;
-  for (const f of entrees) {
-    if (!/\.(tex|bib|bbl|sty|cls|txt)$/i.test(f.name)) continue;
-    const cible = path.resolve(racine, f.name);
-    if (!cible.startsWith(racine + path.sep)) throw new ErreurClient(400, `Archive refusée : chemin interdit (${f.name}).`);
-    const contenu = await f.async('nodebuffer');
-    total += contenu.length;
-    if (total > 200 * 1024 * 1024) throw new ErreurClient(400, 'Archive refusée : plus de 200 Mo de LaTeX décompressé.');
-    fs.mkdirSync(path.dirname(cible), { recursive: true });
-    fs.writeFileSync(cible, contenu);
-    if (/\.tex$/i.test(f.name) && /\\documentclass/.test(contenu.toString('utf8')) && (!principal || cible.length < principal.length)) principal = cible;
-  }
-  if (!principal) throw new ErreurClient(400, "Aucun fichier .tex contenant \\documentclass dans l'archive.");
-  return principal;
 }
 
 function nettoyerTravaux() {
@@ -237,6 +215,7 @@ function majSiBesoin() {
   try { if (etatMiseAJour().aFaire) lancer('maj', journal => mettreAJourMarqueurs(journal)); } catch (e) { console.error(e.message); }
 }
 majSiBesoin();
+try { const n = purgerRapports(); if (n) console.log(`${n} ancien(s) fichier(s) de rapport supprimé(s) (config.json, rapports.conservationJours).`); } catch (e) { console.error(e.message); }
 setInterval(majSiBesoin, 6 * 3600 * 1000).unref();
 
 // --ouvrir : ouvre l'interface dans le navigateur par défaut (lanceur Windows).

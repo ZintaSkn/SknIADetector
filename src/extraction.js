@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import mammoth from 'mammoth';
 import JSZip from 'jszip';
-import { compterMots } from './texte.js';
+import { compterMots, debutBibliographie } from './texte.js';
 import { config } from './config.js';
 
 export class ErreurExtraction extends Error {}
@@ -26,17 +26,43 @@ async function inspecterDocx(buffer, nom) {
   if (total > 1024 * 1024 * 1024) throw new ErreurExtraction(`${nom} : contenu décompressé de plus de 1 Go, fichier refusé.`);
   const app = await zip.file('docProps/app.xml')?.async('string');
   const m = app && app.match(/<Pages>(\d+)<\/Pages>/);
-  return m ? Number(m[1]) : null;
+  return { pages: m ? Number(m[1]) : null, notes: await notesDocx(zip) };
 }
 
+// Notes de bas de page et de fin : mammoth ne les rend pas en texte brut. Un passage copié en note doit être vu.
+async function notesDocx(zip) {
+  const res = [];
+  for (const f of ['word/footnotes.xml', 'word/endnotes.xml']) {
+    const xml = await zip.file(f)?.async('string');
+    if (!xml) continue;
+    for (const [, attrs, corps] of xml.matchAll(/<w:(?:footnote|endnote)\b([^>]*)>([\s\S]*?)<\/w:(?:footnote|endnote)>/g)) {
+      if (/w:type="(separator|continuationSeparator|continuationNotice)"/.test(attrs)) continue;
+      const t = corps.split(/<\/w:p>/).map(p => [...p.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g)].map(x => x[1]).join('')).filter(Boolean).join(' ')
+        .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&').trim();
+      if (t) res.push(t);
+    }
+  }
+  return res;
+}
+
+const pagesEstimees = texte => Math.ceil(compterMots(texte) / (config().motsParPageEstimes || 300));
+
 export async function extraireDocx(buffer, nom = 'document.docx') {
-  let pages = await inspecterDocx(buffer, nom);
+  const { pages: declarees, notes } = await inspecterDocx(buffer, nom);
   const { value } = await mammoth.extractRawText({ buffer });
-  const texte = value.replace(/\r/g, '').replace(/\n{3,}/g, '\n\n');
-  let estimees = false;
-  if (!pages) { pages = Math.ceil(compterMots(texte) / (config().motsParPageEstimes || 300)); estimees = true; }
+  let texte = value.replace(/\r/g, '').replace(/\n{3,}/g, '\n\n');
+  // Les notes vont avant la bibliographie (sinon elles seraient exclues comme références) : à la fin du corps du texte.
+  if (notes.length) {
+    const bloc = '\n\nNotes\n\n' + notes.join('\n\n') + '\n\n';
+    const b = debutBibliographie(texte);
+    texte = b >= 0 ? texte.slice(0, b) + bloc + texte.slice(b) : texte + bloc;
+  }
+  // Word ne met pas toujours à jour son nombre de pages : on garde le plus grand de l'annoncé et de l'estimé.
+  const estime = pagesEstimees(texte);
+  const pages = Math.max(declarees || 0, estime);
+  const estimees = pages !== declarees;
   verifierPages(pages, estimees, nom);
-  return { nom, format: 'Word (.docx)', pages, pagesEstimees: estimees, texte };
+  return { nom, format: 'Word (.docx)', pages, pagesEstimees: estimees, notes: notes.length, texte };
 }
 
 // ---------- PDF ----------
@@ -85,7 +111,7 @@ function lireTexAvecInclusions(fichier, profondeur = 0, vus = new Set(), racine 
   const abs = path.resolve(fichier);
   if (vus.has(abs) || profondeur > 10 || vus.size > 500) return '';
   vus.add(abs);
-  let src = fs.readFileSync(abs, 'utf8').replace(/(?<!\\)%.*$/gm, '');
+  let src = decoderTexte(fs.readFileSync(abs)).replace(/(?<!\\)%.*$/gm, '');
   return src.replace(/\\(?:input|include|subfile)\{([^}]+)\}/g, (_, f) => {
     let cible = path.resolve(path.dirname(abs), f.trim());
     if (!fs.existsSync(cible) && fs.existsSync(cible + '.tex')) cible += '.tex';
@@ -158,6 +184,15 @@ export async function extraireGoogleDocs(url) {
   return r;
 }
 
+// ---------- Texte brut ----------
+// UTF-8 (avec ou sans BOM), UTF-16 (BOM), sinon Windows-1252 : l'encodage par défaut du Bloc-notes sous Windows en français.
+export function decoderTexte(buffer) {
+  if (buffer[0] === 0xFF && buffer[1] === 0xFE) return new TextDecoder('utf-16le').decode(buffer.subarray(2));
+  if (buffer[0] === 0xFE && buffer[1] === 0xFF) return new TextDecoder('utf-16be').decode(buffer.subarray(2));
+  try { return new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(buffer); }
+  catch { return new TextDecoder('windows-1252').decode(buffer); }
+}
+
 // ---------- Point d'entrée ----------
 export async function extraire(source, nomFichier) {
   if (/^https?:\/\//i.test(source)) return extraireGoogleDocs(source);
@@ -168,7 +203,7 @@ export async function extraire(source, nomFichier) {
   if (ext === '.docx') return extraireDocx(buffer, nom);
   if (ext === '.pdf') return extrairePdf(buffer, nom);
   if (ext === '.txt' || ext === '.md') {
-    const texte = buffer.toString('utf8');
+    const texte = decoderTexte(buffer);
     const pages = Math.ceil(compterMots(texte) / (config().motsParPageEstimes || 300));
     verifierPages(pages, true, nom);
     return { nom, format: 'Texte', pages, pagesEstimees: true, texte };

@@ -138,7 +138,7 @@ async function principal() {
   // 3. Exceptions : « développement durable » et « mots-clés » ne comptent pas.
   const ex = correctionsSures('A — B');
   verifier(ex.texte === 'A, B', 'Corrections sûres : tiret long remplacé par une virgule');
-  fs.writeFileSync(path.join(TMP, 'exceptions.txt'), 'Mots-clés : développement durable, objectifs de développement durable, marché.', 'utf8');
+  fs.writeFileSync(path.join(TMP, 'exceptions.txt'), 'Mots-clés : développement durable, objectifs de développement durable, marché.\n\n' + 'Les données ont été collectées auprès de quarante ménages ruraux en 2019. '.repeat(6), 'utf8');
   const rx = await analyserDocument(path.join(TMP, 'exceptions.txt'), { web: false });
   verifier(rx.ia.marques.length === 0, `Exceptions : expressions légitimes ignorées (${rx.ia.marques.map(m => m.nom).join(', ')})`);
 
@@ -188,7 +188,7 @@ async function principal() {
     const trad = rs.sens.passages.filter(p => p.type === 'traduction');
     verifier(trad.length >= 2 && trad.every(p => p.source.titre.includes('article-anglais')), `Similitude de sens : traduction d'un texte anglais du corpus retrouvée (${trad.length} phrase(s), scores ${trad.map(p => p.score.toFixed(2)).join(', ')})`);
     verifier(rs.sens.passages.every(p => p.debut >= rs.texte.indexOf(TRAD)), 'Similitude de sens : aucune phrase originale signalée');
-    verifier(bilan(rs).etat !== 'conforme', `Similitude de sens : le bilan n'est plus « conforme » (${bilan(rs).etat})`);
+    verifier(bilan(rs).etat !== 'conforme' && bilan(rs).actions.some(a => /traduites/.test(a)), `Similitude de sens : bilan non « conforme » (${bilan(rs).etat}) et traduction à vérifier dans les actions`);
   } else console.log('     (similitude de sens non testée : modèle absent et web désactivé)');
 
   // Ruptures de style : un chapitre rédigé par IA parmi des chapitres humains (données du banc d'essai).
@@ -209,6 +209,57 @@ async function principal() {
     const res = await CHERCHEURS.theses.f([expressionCentrale(PH)], config().web.userAgent);
     verifier(res.some(x => x.id === 'theses:2008MON10021'), 'theses.fr : résumé de thèse retrouvé à partir d\'une phrase copiée');
   }
+
+  // ---------- Cas limites (audit 1.3.1) ----------
+  const fic = (n, c) => { const p = path.join(TMP, n); fs.writeFileSync(p, c); return p; };
+  let refus = null;
+  try { await analyserDocument(fic('vide.txt', ''), { web: false }); } catch (e) { refus = e.message; }
+  verifier(refus && /au moins 50/.test(refus), 'Document vide refusé au lieu d\'être déclaré conforme');
+
+  const court = 'Les enquêtes menées à Bobo-Dioulasso montrent que les ménages dépensent une part croissante de leur revenu pour la scolarité des enfants. '.repeat(4);
+  const rc = await analyserDocument(fic('court.txt', court), { web: false });
+  verifier(rc.ia.tauxIA === null && /trop court/.test(rc.ia.nonCalcule) && bilan(rc).couverture.some(x => /Taux IA non calculé/.test(x)), `Texte court (${rc.document.mots} mots) : taux IA non calculé et signalé`);
+
+  const en = 'The results show that smallholder farmers in northern Ghana adopted improved maize varieties when extension services were available. Households with access to credit were more likely to adopt, while land tenure insecurity reduced investment in soil conservation. ';
+  const re_ = await analyserDocument(fic('anglais.txt', en.repeat(12)), { web: false });
+  verifier(re_.ia.tauxIA === null && /anglais/.test(re_.ia.nonCalcule), 'Texte anglais : taux IA non calculé (modèle validé en français)');
+
+  const p1252 = fic('windows-1252.txt', Buffer.from('Les élèves étudient à l\'école. Ça fonctionne très bien pour les enquêtés du Sénégal et du Bénin. '.repeat(10), 'latin1'));
+  const d1252 = await extraire(p1252);
+  verifier(d1252.texte.includes('élèves') && d1252.texte.includes('Ça') && !d1252.texte.includes('�'), 'Fichier texte Windows-1252 : accents lus correctement');
+
+  const zn = new JSZip();
+  const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  zn.file('[Content_Types].xml', '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+  zn.file('_rels/.rels', '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  zn.file('docProps/app.xml', '<?xml version="1.0"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Pages>1</Pages></Properties>');
+  zn.file('word/document.xml', `<?xml version="1.0"?><w:document ${W}><w:body>${Array.from({ length: 40 }, (_, i) => `<w:p><w:r><w:t>Paragraphe ${i} du corps du texte, assez long pour occuper de la place sur la page imprimée du mémoire.</w:t></w:r></w:p>`).join('')}</w:body></w:document>`);
+  zn.file('word/footnotes.xml', `<?xml version="1.0"?><w:footnotes ${W}><w:footnote w:type="separator" w:id="-1"><w:p><w:r><w:t>SEPARATEUR</w:t></w:r></w:p></w:footnote><w:footnote w:id="1"><w:p><w:r><w:t>Texte en note de bas de page copié &amp; repris.</w:t></w:r></w:p></w:footnote></w:footnotes>`);
+  zn.file('word/endnotes.xml', `<?xml version="1.0"?><w:endnotes ${W}><w:endnote w:id="2"><w:p><w:r><w:t>Texte en note de fin.</w:t></w:r></w:p></w:endnote></w:endnotes>`);
+  const pn = path.join(TMP, 'notes.docx'); fs.writeFileSync(pn, await zn.generateAsync({ type: 'nodebuffer' }));
+  const dn = await extraire(pn);
+  verifier(dn.texte.includes('note de bas de page copié & repris') && dn.texte.includes('note de fin') && !dn.texte.includes('SEPARATEUR'), 'Word : notes de bas de page et de fin lues');
+  verifier(dn.pages > 1 && dn.pagesEstimees, `Word : nombre de pages annoncé (1) corrigé par l'estimation (${dn.pages})`);
+
+  const rh = await analyserDocument(fic('hors-ligne.txt', court.repeat(3)), { web: false });
+  const bh = bilan(rh);
+  verifier(bh.etat === 'incomplet' && /corpus local/.test(bh.titre), `Sans recherche web : bilan « ${bh.titre} »`);
+
+  const { deziperLatex } = await import('../src/archives.js');
+  const zb = new JSZip(); zb.file('these.tex', '\\documentclass{article}\\begin{document}' + 'a'.repeat(210 * 1024 * 1024) + '\\end{document}');
+  const pz = path.join(TMP, 'bombe.zip'); fs.writeFileSync(pz, await zb.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
+  let bombe = null;
+  try { await deziperLatex(pz, path.join(TMP, 'bombe')); } catch (e) { bombe = e.message; }
+  verifier(bombe && /200 Mo/.test(bombe) && !fs.existsSync(path.join(TMP, 'bombe', 'these.tex')), `Archive .zip piégée (${Math.round(fs.statSync(pz).size / 1024)} Ko compressés, 210 Mo décompressés) refusée avant décompression`);
+
+  const { purgerRapports } = await import('../src/sorties.js');
+  const dr = path.join(TMP, 'rapports'); fs.mkdirSync(dr);
+  const vieux = path.join(dr, 'vieux-rapport.html'), recent = path.join(dr, 'recent-rapport.html');
+  fs.writeFileSync(vieux, 'x'); fs.writeFileSync(recent, 'x');
+  const il = new Date(Date.now() - 40 * 86400000); fs.utimesSync(vieux, il, il);
+  verifier(purgerRapports(dr, 30) === 1 && !fs.existsSync(vieux) && fs.existsSync(recent), 'Rapports de plus de 30 jours supprimés, rapports récents conservés');
+
+  verifier(/https:\/\//.test(config().web.userAgent), 'Identifiant web conforme aux règles de Wikipédia (adresse du projet)');
 
   fs.rmSync(dossierCorpus, { recursive: true, force: true });
   console.log(echecs ? `\n${echecs} échec(s).` : '\nTous les essais sont passés.');

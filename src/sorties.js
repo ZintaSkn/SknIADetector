@@ -1,7 +1,7 @@
 // Écrit les fichiers produits par une analyse dans rapports/.
 import fs from 'node:fs';
 import path from 'node:path';
-import { chemin } from './config.js';
+import { chemin, config } from './config.js';
 import { genererRapport } from './rapport.js';
 import { echapperHtml as e } from './texte.js';
 
@@ -28,7 +28,7 @@ export function resume(r) {
 }
 
 export const LIB_REF = { confirmee: 'confirmée', divergente: 'à corriger', introuvable: 'introuvable', doi_invalide: 'DOI inexistant', non_verifiee: 'non vérifiée' };
-const p1 = x => x.toFixed(1).replace('.', ',') + ' %';
+const p1 = x => x == null ? 'non calculé' : x.toFixed(1).replace('.', ',') + ' %';
 const NOMS_SOURCES = { 'wikipedia-fr': 'Wikipédia fr', 'wikipedia-en': 'Wikipédia en', openalex: 'OpenAlex', hal: 'HAL', theses: 'theses.fr', core: 'CORE' };
 
 // Bilan de l'analyse : verdict, chiffres clés, couverture réelle de la recherche et actions à mener.
@@ -41,11 +41,15 @@ export function bilan(r) {
   const partiesIA = rupt.parties.filter(p => p.ruptureIA), partiesStyle = rupt.parties.filter(p => p.ruptureStyle && !p.ruptureIA);
   // Traductions, paraphrases profondes ou partie d'indice IA atypique : jamais « conforme » sans relecture.
   const aVerifier = sens.passages.length > 0 || partiesIA.length > 0;
-  let etat = !v.conforme ? 'irrecevable' : sourcesManquantes.length ? 'incomplet' : s.tauxSimilarite > plan.cible ? 'a_surveiller' : 'conforme';
+  // Sans recherche web, seul le corpus local est comparé : un taux bas ne permet pas de conclure.
+  const horsLigne = !s.webActif;
+  let etat = !v.conforme ? 'irrecevable' : (sourcesManquantes.length || horsLigne) ? 'incomplet' : s.tauxSimilarite > plan.cible ? 'a_surveiller' : 'conforme';
   if (etat === 'conforme' && aVerifier) etat = 'a_verifier';
   const titre = {
     irrecevable: `Non conforme : similitude de ${p1(s.tauxSimilarite)}, au-dessus du seuil de ${v.seuil} % du CAMES`,
-    incomplet: `Analyse incomplète : ${p1(s.tauxSimilarite)} mesuré, mais ${sourcesManquantes.join(', ')} n'${sourcesManquantes.length > 1 ? 'ont' : 'a'} pas pu être consulté${sourcesManquantes.length > 1 ? 's' : ''}`,
+    incomplet: horsLigne && !sourcesManquantes.length
+      ? `Analyse limitée au corpus local : ${p1(s.tauxSimilarite)} mesuré sans recherche web, à confirmer en ligne`
+      : `Analyse incomplète : ${p1(s.tauxSimilarite)} mesuré, mais ${sourcesManquantes.join(', ')} n'${sourcesManquantes.length > 1 ? 'ont' : 'a'} pas pu être consulté${sourcesManquantes.length > 1 ? 's' : ''}`,
     a_surveiller: `Conforme au seuil du CAMES, mais au-dessus de la cible de ${plan.cible} %`,
     conforme: `Conforme : similitude de ${p1(s.tauxSimilarite)}, sous la cible de ${plan.cible} %`,
     a_verifier: `Similitude de ${p1(s.tauxSimilarite)} sous la cible, mais ${sens.passages.length ? "des phrases traduites ou paraphrasées d'une source" : 'une partie au style atypique'} restent à vérifier`
@@ -61,6 +65,7 @@ export function bilan(r) {
   }
   couverture.push(`${s.documentsCorpus} document(s) du corpus local comparés en entier.`);
   for (const x of s.sourcesInactives || []) couverture.push(`${x}.`);
+  if (ia.nonCalcule) couverture.push(`Taux IA non calculé : ${ia.nonCalcule}.`);
   if (sens.actif) couverture.push(`Similitude de sens : ${sens.phrasesComparees} phrases sur ${sens.phrasesDocument ?? sens.phrasesComparees} comparées par le modèle multilingue à ${sens.phrasesSources} phrases de sources (dont ${sens.sourcesAnglaises || 0} pages Wikipédia en anglais).`);
   else if (sens.erreur) couverture.push(`Similitude de sens non calculée : ${sens.erreur}.`);
   if (rupt.applicable) couverture.push(`Ruptures de style : ${rupt.parties.length} parties comparées (${rupt.methode}).`);
@@ -126,8 +131,22 @@ export function bilanTexte(r) {
   ].join('\n');
 }
 
+// Les rapports contiennent le texte des documents : suppression après rapports.conservationJours (0 : jamais).
+export function purgerRapports(dossier = chemin('rapports'), jours = config().rapports?.conservationJours ?? 30) {
+  if (!jours || !fs.existsSync(dossier)) return 0;
+  const limite = Date.now() - jours * 86400000;
+  let n = 0;
+  for (const f of fs.readdirSync(dossier)) {
+    if (f.startsWith('.')) continue;
+    const p = path.join(dossier, f);
+    try { const st = fs.statSync(p); if (st.isFile() && st.mtimeMs < limite) { fs.rmSync(p); n++; } } catch { /* fichier ouvert ailleurs : on réessaiera */ }
+  }
+  return n;
+}
+
 export function ecrireSorties(r, dossier = chemin('rapports')) {
   fs.mkdirSync(dossier, { recursive: true });
+  purgerRapports(dossier);
   const base = nomBase(r.document.nom);
   const f = {
     rapport: path.join(dossier, `${base}-rapport.html`),

@@ -96,6 +96,10 @@ ou une variable `ANTHROPIC_API_KEY`. Une variable `ANTHROPIC_AUTH_TOKEN` passe a
 
 ## Limites
 
+Documents refusés ou traités à part : moins de 50 mots lisibles (document vide, scanné ou protégé) : analyse refusée. Moins de 150 mots de prose, ou document qui n'est pas en français : le taux IA n'est pas calculé, car le modèle a été appris et validé sur des fenêtres de 250 mots de prose française ; le rapport le dit. Les notes de bas de page et de fin des fichiers Word sont analysées, placées avant la bibliographie. Les fichiers .txt et .tex enregistrés en Windows-1252 (Bloc-notes) ou en UTF-16 sont lus correctement. Le nombre de pages retenu pour un fichier Word est le plus grand entre celui que Word annonce (pas toujours à jour) et l'estimation à 300 mots par page.
+
+Sans recherche web, le bilan n'est jamais « conforme » : il indique « Analyse limitée au corpus local ».
+
 Un taux bas ici ne garantit pas un taux bas sur Compilatio ou Turnitin : leurs bases privées, les mémoires non mis en ligne et le texte intégral des articles payants ne sont pas consultés. Ajoutez dans `corpus/` les documents de votre domaine que vous avez le droit de conserver.
 
 La recherche web porte sur un échantillon de phrases. Augmenter `web.requetesMax` élargit l'échantillon et allonge l'analyse (environ 3 à 4 secondes par requête depuis une connexion lente).
@@ -143,14 +147,15 @@ Pour chaque source retrouvée par la similitude, et pour chaque référence conf
 - Le serveur n'écoute que sur 127.0.0.1 et refuse toute requête dont l'en-tête Host n'est pas 127.0.0.1 ou localhost.
 - Un jeton aléatoire est créé à chaque démarrage et inséré dans la page. Sans lui, l'API et les rapports répondent 403 : un autre site ouvert dans le navigateur ne peut ni lancer d'analyse ni lire un rapport.
 - Envois limités à 300 Mo (`securite.televersementMaxMo`), extensions filtrées, fichiers temporaires effacés après l'analyse, une analyse à la fois.
-- Archives .zip LaTeX : seuls les fichiers .tex, .bib, .sty, .cls et .txt sont extraits, sans sortir du dossier temporaire, 5 000 fichiers et 200 Mo au plus.
+- Archives .zip LaTeX : seuls les fichiers .tex, .bib, .sty, .cls et .txt sont extraits, sans sortir du dossier temporaire, 5 000 fichiers et 200 Mo au plus. La taille est contrôlée avant la décompression : une archive piégée est refusée sans saturer la mémoire.
 - `\input` et `\include` ne peuvent pas lire un fichier situé hors du dossier du document.
 - PDF lus sans évaluation de code (`isEvalSupported: false`) ; .docx dont le contenu décompressé dépasse 1 Go refusés.
 - Seuls les liens `https://docs.google.com/document/d/...` sont acceptés.
+- Les rapports contiennent le texte des documents analysés : ils sont supprimés après 30 jours (`rapports.conservationJours` dans config.json, 0 pour les garder).
 
 ## Vitesse, couverture et bilan
 
-- Mode standard : jusqu'à 400 phrases testées sur le web, 4 minutes au plus. Mode approfondi (case dans l'interface, ou `--approfondi`) : jusqu'à 3 000 phrases, 30 minutes au plus. Les phrases sont testées dans un ordre réparti sur tout le document : si le temps manque, ce qui a été testé couvre quand même l'ensemble.
+- Mode standard : jusqu'à 400 phrases testées sur le web, recherche web limitée à 4 minutes. Mode approfondi (case dans l'interface, ou `--approfondi`) : jusqu'à 3 000 phrases, recherche web limitée à 30 minutes. La vérification des références et la comparaison par le sens s'y ajoutent : sur un document de 30 pages et une connexion lente, l'analyse complète a pris 9 minutes. Les phrases sont testées dans un ordre réparti sur tout le document : si le temps manque, ce qui a été testé couvre quand même l'ensemble.
 - Wikipédia et HAL reçoivent plusieurs phrases par requête (opérateur OR), ce qui divise le nombre de requêtes.
 - Deux passes de comparaison : copie exacte, puis reformulation légère (mots de liaison, accords, élisions ou ponctuation changés).
 - Une source qui refuse les requêtes (quota, trop de requêtes) est retirée de l'analyse et signalée. Si Wikipédia ou HAL manque, le bilan affiche « Analyse incomplète » au lieu de « Conforme ».

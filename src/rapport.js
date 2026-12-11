@@ -112,7 +112,7 @@ a{color:var(--acc)}
 <div class="chiffres">
  <div class="carte ${!v.conforme ? 'ko' : s.tauxSimilarite > plan.cible ? 'jaune' : 'ok'}"><div class="v ${v.conforme ? 'ok' : 'ko'}">${pct(s.tauxSimilarite)}</div><div class="l">Taux de similitude (seuil CAMES : ${v.seuil} %)</div></div>
  <div class="carte"><div class="v">${pct(s.tauxHorsCitationsBiblio)}</div><div class="l">Similitude hors citations entre guillemets et bibliographie</div></div>
- <div class="carte"><div class="v">${pct(ia.tauxIA)}</div><div class="l">Texte présentant des marques d'écriture IA (phrases marquées dont l'indice local dépasse ${ia.seuil})</div></div>
+ <div class="carte"><div class="v">${ia.tauxIA == null ? 'non calculé' : pct(ia.tauxIA)}</div><div class="l">${ia.tauxIA == null ? `Taux IA non calculé : ${e(ia.nonCalcule || '')}` : `Texte présentant des marques d'écriture IA (phrases marquées dont l'indice local dépasse ${ia.seuil})`}</div></div>
  <div class="carte"><div class="v">${ia.densiteGlobale.toFixed(2).replace('.', ',')}</div><div class="l">Marques pondérées pour 100 mots${ia.residus ? ` · <b class="ko">${ia.residus} résidu(s) d'outil</b>` : ''}</div></div>
 </div>
 <div class="verdict ${v.conforme ? 'ok' : 'ko'}">${e(v.texte)}</div>

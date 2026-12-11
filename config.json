@@ -34,8 +34,9 @@
     ],
     "openalexCle": "",
     "note": "OpenAlex exige depuis 2026 une cle gratuite (openalex.org) quand le budget partage de l'adresse IP est epuise. Sans cle, la source est retiree de l'analyse et le bilan le signale. CORE (texte integral de depots en libre acces) exige une cle gratuite (core.ac.uk/services/api) : sans cle, la source n'est pas consultee et le rapport l'indique.",
-    "userAgent": "SknIADetector/1.0 (outil local d'analyse de documents)",
-    "coreCle": ""
+    "userAgent": "SknIADetector/1.3.1 (https://github.com/ZintaSkn/SknIADetector; outil local d analyse de documents)",
+    "coreCle": "",
+    "noteUserAgent": "Wikipedia exige un identifiant avec une adresse de contact ou de projet ; un identifiant generique est ralenti (attentes de 14 s apres quelques requetes)."
   },
   "securite": {
     "televersementMaxMo": 300
@@ -116,5 +117,9 @@
     "corpus": true,
     "dossierModeles": "",
     "note": "Similitude de sens par le modele multilingue local paraphrase-multilingual-MiniLM-L12-v2 (118 Mo, telecharge une fois dans ~/.sknia/modeles). Une phrase compte si une phrase voisine correspond a la meme source. Mesure (evaluation/resultats-semantique.json) : 66 % des phrases traduites retrouvees, 0,15 % de fausses alertes."
+  },
+  "rapports": {
+    "conservationJours": 30,
+    "note": "Les rapports contiennent le texte des documents analyses. Ils sont supprimes apres ce nombre de jours (0 : jamais)."
   }
 }

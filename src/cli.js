@@ -14,7 +14,8 @@ import { config } from './config.js';
 const AIDE = `SknIADetector : similitude et marques d'écriture IA
 
   analyser <fichier | lien Google Docs> [--sans-web | --approfondi] [--reecrire --autorise]
-        --approfondi : teste jusqu'à 3000 phrases sur le web (30 min au plus) au lieu de 400 (4 min).
+        --approfondi : teste jusqu'à 3000 phrases sur le web (recherche web : 30 min au plus) au lieu de 400 (4 min).
+        La vérification des références et la comparaison par le sens s'ajoutent à cette durée.
         Analyse un document (.docx, .pdf, .tex, .txt, Google Docs, 1500 pages au plus)
         et écrit le rapport HTML, le résumé JSON, les conseils et la version de travail dans rapports/.
         --reecrire --autorise : demande à Claude une réécriture des passages signalés.

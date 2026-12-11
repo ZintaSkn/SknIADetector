@@ -134,6 +134,26 @@ Vérifiée par des requêtes réelles contre le serveur :
 
 Le serveur n'est conçu que pour un usage local, sur l'ordinateur de l'utilisateur. Il n'a ni comptes, ni limitation de débit, ni isolation entre utilisateurs : il ne doit pas être exposé tel quel sur Internet.
 
+## 5 bis. Audit de la version 1.3.0 et corrections (1.3.1)
+
+L'audit a porté sur les essais automatiques, des cas limites fabriqués, la relecture du code de sécurité et trois analyses réelles faites par l'utilisateur. Il a trouvé onze écarts, tous corrigés en 1.3.1 et couverts par un essai automatique :
+
+| Écart constaté en 1.3.0 | Correction en 1.3.1 |
+|---|---|
+| Document vide déclaré « Conforme » | Refus sous 50 mots lisibles |
+| Taux IA de 100 % sur le texte « Bonjour. » | Taux IA non calculé sous 150 mots de prose |
+| Taux IA de 0 % sur un texte anglais, sans avertissement | Taux IA non calculé hors du français, le rapport le dit |
+| Notes de bas de page et de fin Word ignorées | Notes lues et analysées |
+| Fichiers .txt Windows-1252 illisibles (« �l�ves ») | UTF-8, UTF-16 et Windows-1252 reconnus |
+| « Conforme » sans recherche web | « Analyse limitée au corpus local » |
+| Wikipédia ralenti (attente de 14 s après 7 requêtes) : analyse réelle de 32 pages en 9 min, Wikipédia arrêté à 100 phrases sur 270 | Identifiant conforme aux règles de Wikimedia : aucune attente imposée sur les essais suivants |
+| « 4 min au plus » alors que l'analyse complète en prenait 9 | Durées décrites pour la seule recherche web |
+| Fichier Word annoncé à 1 page pour 4 189 mots | Plus grand du nombre annoncé et de l'estimation |
+| Archive .zip piégée décompressée avant contrôle de taille | Contrôle avant décompression |
+| Rapports (texte complet des documents) conservés sans limite | Suppression après 30 jours, réglable |
+
+Limite : le gain de vitesse sur Wikipédia a été mesuré sur quelques dizaines de requêtes, pas sur une nouvelle analyse complète d'un long document. Sur trois passages complets de la suite d'essais avec le web, un a échoué une fois à retrouver la copie de Wikipédia (coupure réseau probable) ; les deux suivants ont réussi.
+
 ## 6. Ce que cette évaluation ne couvre pas
 
 - La couverture des sources par rapport à Compilatio ou Turnitin : impossible à mesurer sans accès à leurs bases.
