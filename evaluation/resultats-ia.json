@@ -1,0 +1,182 @@
+{
+ "effectifs": {
+  "humains": 166,
+  "ia": 60
+ },
+ "auc_taux": 0.6759036144578313,
+ "auc_indice": 0.9192771084337349,
+ "auc_densite": 0.45140562248995986,
+ "seuilTaux10": {
+  "fauxPositifsHumains": 0.04819277108433735,
+  "detectionIA": 0.4,
+  "detectionModeleA": 0.36666666666666664,
+  "detectionModeleB": 0.43333333333333335
+ },
+ "seuilTaux20": {
+  "fauxPositifsHumains": 0.04819277108433735,
+  "detectionIA": 0.4,
+  "detectionModeleA": 0.36666666666666664,
+  "detectionModeleB": 0.43333333333333335
+ },
+ "seuilTaux30": {
+  "fauxPositifsHumains": 0.04819277108433735,
+  "detectionIA": 0.4,
+  "detectionModeleA": 0.36666666666666664,
+  "detectionModeleB": 0.43333333333333335
+ },
+ "seuilTaux50": {
+  "fauxPositifsHumains": 0.04819277108433735,
+  "detectionIA": 0.4,
+  "detectionModeleA": 0.36666666666666664,
+  "detectionModeleB": 0.43333333333333335
+ },
+ "moyennes": {
+  "humains": {
+   "taux": 4.819277108433735,
+   "marquesPourMilleMots": 2.9251247816960975
+  },
+  "ia": {
+   "taux": 40,
+   "marquesPourMilleMots": 2.265628901047586
+  }
+ },
+ "termesSurHumains": [
+  {
+   "terme": "de plus",
+   "textesHumains": 18,
+   "textesIA": 1
+  },
+  {
+   "terme": "clé",
+   "textesHumains": 10,
+   "textesIA": 1
+  },
+  {
+   "terme": "améliorer",
+   "textesHumains": 9,
+   "textesIA": 2
+  },
+  {
+   "terme": "interaction",
+   "textesHumains": 8,
+   "textesIA": 6
+  },
+  {
+   "terme": "s'inscrit dans",
+   "textesHumains": 7,
+   "textesIA": 2
+  },
+  {
+   "terme": "durable",
+   "textesHumains": 6,
+   "textesIA": 6
+  },
+  {
+   "terme": "véritable",
+   "textesHumains": 5,
+   "textesIA": 1
+  },
+  {
+   "terme": "en outre",
+   "textesHumains": 5,
+   "textesIA": 0
+  },
+  {
+   "terme": "favoriser",
+   "textesHumains": 3,
+   "textesIA": 1
+  },
+  {
+   "terme": "renforcer",
+   "textesHumains": 3,
+   "textesIA": 1
+  },
+  {
+   "terme": "conclusion générique",
+   "textesHumains": 3,
+   "textesIA": 0
+  },
+  {
+   "terme": "En conclusion",
+   "textesHumains": 3,
+   "textesIA": 0
+  },
+  {
+   "terme": "Bien sûr",
+   "textesHumains": 3,
+   "textesIA": 0
+  },
+  {
+   "terme": "enjeu majeur",
+   "textesHumains": 3,
+   "textesIA": 0
+  },
+  {
+   "terme": "essentiel",
+   "textesHumains": 2,
+   "textesIA": 1
+  }
+ ],
+ "termesDiscriminants": [
+  {
+   "terme": "durable",
+   "textesIA": 6,
+   "textesHumains": 6
+  },
+  {
+   "terme": "interaction",
+   "textesIA": 6,
+   "textesHumains": 8
+  },
+  {
+   "terme": "met en lumière",
+   "textesIA": 2,
+   "textesHumains": 1
+  },
+  {
+   "terme": "améliorer",
+   "textesIA": 2,
+   "textesHumains": 9
+  },
+  {
+   "terme": "s'inscrit dans",
+   "textesIA": 2,
+   "textesHumains": 7
+  },
+  {
+   "terme": "renforcer",
+   "textesIA": 1,
+   "textesHumains": 3
+  },
+  {
+   "terme": "favoriser",
+   "textesIA": 1,
+   "textesHumains": 3
+  },
+  {
+   "terme": "véritable",
+   "textesIA": 1,
+   "textesHumains": 5
+  },
+  {
+   "terme": "de plus",
+   "textesIA": 1,
+   "textesHumains": 18
+  },
+  {
+   "terme": "participe présent de commentaire en fin de phrase",
+   "textesIA": 1,
+   "textesHumains": 2
+  },
+  {
+   "terme": "essentiel",
+   "textesIA": 1,
+   "textesHumains": 2
+  },
+  {
+   "terme": "clé",
+   "textesIA": 1,
+   "textesHumains": 10
+  }
+ ]
+}

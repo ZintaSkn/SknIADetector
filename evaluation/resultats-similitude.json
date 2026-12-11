@@ -1,0 +1,873 @@
+{
+ "synth": {
+  "exacte": {
+   "documents": 28,
+   "precision": 0.9793708096957194,
+   "rappel": 0.9483146067415731,
+   "erreurMoyenneTaux": 1.2476999363827406,
+   "sousEstimationMoyenne": 0.387762281862693,
+   "verdictCAMESJuste": "27/28",
+   "fauxPositifsSurOriginaux": "1/4"
+  },
+  "legere": {
+   "documents": 28,
+   "precision": 0.9671862182116489,
+   "rappel": 0.5726775956284152,
+   "erreurMoyenneTaux": 7.093958135498261,
+   "sousEstimationMoyenne": 7.093958135498261,
+   "verdictCAMESJuste": "21/28",
+   "fauxPositifsSurOriginaux": "0/4"
+  },
+  "profonde": {
+   "documents": 28,
+   "precision": 0.9345870809484873,
+   "rappel": 0.6,
+   "erreurMoyenneTaux": 6.5031762025664435,
+   "sousEstimationMoyenne": 5.402157760507538,
+   "verdictCAMESJuste": "22/28",
+   "fauxPositifsSurOriginaux": "1/4"
+  }
+ },
+ "resultats": [
+  {
+   "mode": "exacte",
+   "cible": 0,
+   "tauxReel": 0,
+   "tauxMesure": 0,
+   "vp": 0,
+   "fp": 0,
+   "fn": 0,
+   "mots": 1264
+  },
+  {
+   "mode": "exacte",
+   "cible": 0,
+   "tauxReel": 0,
+   "tauxMesure": 0,
+   "vp": 0,
+   "fp": 0,
+   "fn": 0,
+   "mots": 1109
+  },
+  {
+   "mode": "exacte",
+   "cible": 0,
+   "tauxReel": 0,
+   "tauxMesure": 12.039127163280662,
+   "vp": 0,
+   "fp": 160,
+   "fn": 0,
+   "mots": 1329
+  },
+  {
+   "mode": "exacte",
+   "cible": 0,
+   "tauxReel": 0,
+   "tauxMesure": 0,
+   "vp": 0,
+   "fp": 0,
+   "fn": 0,
+   "mots": 1511
+  },
+  {
+   "mode": "exacte",
+   "cible": 5,
+   "tauxReel": 5.038759689922481,
+   "tauxMesure": 4.573643410852713,
+   "vp": 59,
+   "fp": 0,
+   "fn": 6,
+   "mots": 1290
+  },
+  {
+   "mode": "exacte",
+   "cible": 5,
+   "tauxReel": 5.015673981191223,
+   "tauxMesure": 4.827586206896552,
+   "vp": 77,
+   "fp": 0,
+   "fn": 3,
+   "mots": 1595
+  },
+  {
+   "mode": "exacte",
+   "cible": 5,
+   "tauxReel": 4.990524320909665,
+   "tauxMesure": 4.801010739102969,
+   "vp": 76,
+   "fp": 0,
+   "fn": 3,
+   "mots": 1583
+  },
+  {
+   "mode": "exacte",
+   "cible": 5,
+   "tauxReel": 5.0864699898270604,
+   "tauxMesure": 4.577822990844354,
+   "vp": 45,
+   "fp": 0,
+   "fn": 5,
+   "mots": 983
+  },
+  {
+   "mode": "exacte",
+   "cible": 10,
+   "tauxReel": 9.967845659163988,
+   "tauxMesure": 9.646302250803858,
+   "vp": 150,
+   "fp": 0,
+   "fn": 5,
+   "mots": 1555
+  },
+  {
+   "mode": "exacte",
+   "cible": 10,
+   "tauxReel": 9.884117246080436,
+   "tauxMesure": 8.997955010224949,
+   "vp": 132,
+   "fp": 0,
+   "fn": 13,
+   "mots": 1467
+  },
+  {
+   "mode": "exacte",
+   "cible": 10,
+   "tauxReel": 10.10600706713781,
+   "tauxMesure": 9.681978798586572,
+   "vp": 137,
+   "fp": 0,
+   "fn": 6,
+   "mots": 1415
+  },
+  {
+   "mode": "exacte",
+   "cible": 10,
+   "tauxReel": 10.095389507154213,
+   "tauxMesure": 10.015898251192368,
+   "vp": 126,
+   "fp": 0,
+   "fn": 1,
+   "mots": 1258
+  },
+  {
+   "mode": "exacte",
+   "cible": 15,
+   "tauxReel": 15.129151291512915,
+   "tauxMesure": 14.391143911439114,
+   "vp": 195,
+   "fp": 0,
+   "fn": 10,
+   "mots": 1355
+  },
+  {
+   "mode": "exacte",
+   "cible": 15,
+   "tauxReel": 15.123674911660778,
+   "tauxMesure": 14.063604240282686,
+   "vp": 199,
+   "fp": 0,
+   "fn": 15,
+   "mots": 1415
+  },
+  {
+   "mode": "exacte",
+   "cible": 15,
+   "tauxReel": 14.606741573033707,
+   "tauxMesure": 13.876404494382022,
+   "vp": 247,
+   "fp": 0,
+   "fn": 13,
+   "mots": 1780
+  },
+  {
+   "mode": "exacte",
+   "cible": 15,
+   "tauxReel": 14.785788923719958,
+   "tauxMesure": 13.636363636363637,
+   "vp": 261,
+   "fp": 0,
+   "fn": 22,
+   "mots": 1914
+  },
+  {
+   "mode": "exacte",
+   "cible": 20,
+   "tauxReel": 20.13201320132013,
+   "tauxMesure": 19.141914191419144,
+   "vp": 290,
+   "fp": 0,
+   "fn": 15,
+   "mots": 1515
+  },
+  {
+   "mode": "exacte",
+   "cible": 20,
+   "tauxReel": 19.75736568457539,
+   "tauxMesure": 18.659734257654534,
+   "vp": 323,
+   "fp": 0,
+   "fn": 19,
+   "mots": 1731
+  },
+  {
+   "mode": "exacte",
+   "cible": 20,
+   "tauxReel": 19.88694758478931,
+   "tauxMesure": 18.80781089414183,
+   "vp": 366,
+   "fp": 0,
+   "fn": 21,
+   "mots": 1946
+  },
+  {
+   "mode": "exacte",
+   "cible": 20,
+   "tauxReel": 19.926873857404022,
+   "tauxMesure": 18.58622790981109,
+   "vp": 305,
+   "fp": 0,
+   "fn": 22,
+   "mots": 1641
+  },
+  {
+   "mode": "exacte",
+   "cible": 25,
+   "tauxReel": 25.310467179183913,
+   "tauxMesure": 23.832052040212893,
+   "vp": 403,
+   "fp": 0,
+   "fn": 25,
+   "mots": 1691
+  },
+  {
+   "mode": "exacte",
+   "cible": 25,
+   "tauxReel": 25.162256615077386,
+   "tauxMesure": 23.914128806789815,
+   "vp": 479,
+   "fp": 0,
+   "fn": 25,
+   "mots": 2003
+  },
+  {
+   "mode": "exacte",
+   "cible": 25,
+   "tauxReel": 24.668141592920353,
+   "tauxMesure": 23.672566371681416,
+   "vp": 428,
+   "fp": 0,
+   "fn": 18,
+   "mots": 1808
+  },
+  {
+   "mode": "exacte",
+   "cible": 25,
+   "tauxReel": 24.754193175245806,
+   "tauxMesure": 23.366107576633894,
+   "vp": 404,
+   "fp": 0,
+   "fn": 24,
+   "mots": 1729
+  },
+  {
+   "mode": "exacte",
+   "cible": 35,
+   "tauxReel": 35.01389440254069,
+   "tauxMesure": 33.386264390631204,
+   "vp": 841,
+   "fp": 0,
+   "fn": 41,
+   "mots": 2519
+  },
+  {
+   "mode": "exacte",
+   "cible": 35,
+   "tauxReel": 34.984241332733006,
+   "tauxMesure": 33.318325078793336,
+   "vp": 740,
+   "fp": 0,
+   "fn": 37,
+   "mots": 2221
+  },
+  {
+   "mode": "exacte",
+   "cible": 35,
+   "tauxReel": 34.78464419475655,
+   "tauxMesure": 32.91198501872659,
+   "vp": 703,
+   "fp": 0,
+   "fn": 40,
+   "mots": 2136
+  },
+  {
+   "mode": "exacte",
+   "cible": 35,
+   "tauxReel": 34.851811196487375,
+   "tauxMesure": 33.479692645444565,
+   "vp": 610,
+   "fp": 0,
+   "fn": 25,
+   "mots": 1822
+  },
+  {
+   "mode": "legere",
+   "cible": 0,
+   "tauxReel": 0,
+   "tauxMesure": 0,
+   "vp": 0,
+   "fp": 0,
+   "fn": 0,
+   "mots": 1022
+  },
+  {
+   "mode": "legere",
+   "cible": 0,
+   "tauxReel": 0,
+   "tauxMesure": 0,
+   "vp": 0,
+   "fp": 0,
+   "fn": 0,
+   "mots": 1523
+  },
+  {
+   "mode": "legere",
+   "cible": 0,
+   "tauxReel": 0,
+   "tauxMesure": 0,
+   "vp": 0,
+   "fp": 0,
+   "fn": 0,
+   "mots": 1396
+  },
+  {
+   "mode": "legere",
+   "cible": 0,
+   "tauxReel": 0,
+   "tauxMesure": 0,
+   "vp": 0,
+   "fp": 0,
+   "fn": 0,
+   "mots": 1200
+  },
+  {
+   "mode": "legere",
+   "cible": 5,
+   "tauxReel": 5.882352941176471,
+   "tauxMesure": 3.349673202614379,
+   "vp": 41,
+   "fp": 0,
+   "fn": 31,
+   "mots": 1224
+  },
+  {
+   "mode": "legere",
+   "cible": 5,
+   "tauxReel": 5.748098055790363,
+   "tauxMesure": 3.5502958579881656,
+   "vp": 42,
+   "fp": 0,
+   "fn": 26,
+   "mots": 1183
+  },
+  {
+   "mode": "legere",
+   "cible": 5,
+   "tauxReel": 6.133333333333334,
+   "tauxMesure": 2.4,
+   "vp": 27,
+   "fp": 0,
+   "fn": 42,
+   "mots": 1125
+  },
+  {
+   "mode": "legere",
+   "cible": 5,
+   "tauxReel": 5.812324929971989,
+   "tauxMesure": 1.9607843137254901,
+   "vp": 28,
+   "fp": 0,
+   "fn": 55,
+   "mots": 1428
+  },
+  {
+   "mode": "legere",
+   "cible": 10,
+   "tauxReel": 11.83774834437086,
+   "tauxMesure": 9.7682119205298,
+   "vp": 118,
+   "fp": 0,
+   "fn": 25,
+   "mots": 1208
+  },
+  {
+   "mode": "legere",
+   "cible": 10,
+   "tauxReel": 11.408540471637986,
+   "tauxMesure": 5.481198215423837,
+   "vp": 86,
+   "fp": 0,
+   "fn": 93,
+   "mots": 1569
+  },
+  {
+   "mode": "legere",
+   "cible": 10,
+   "tauxReel": 10.939794419970632,
+   "tauxMesure": 2.202643171806167,
+   "vp": 30,
+   "fp": 0,
+   "fn": 119,
+   "mots": 1362
+  },
+  {
+   "mode": "legere",
+   "cible": 10,
+   "tauxReel": 11.279683377308707,
+   "tauxMesure": 8.179419525065963,
+   "vp": 124,
+   "fp": 0,
+   "fn": 47,
+   "mots": 1516
+  },
+  {
+   "mode": "legere",
+   "cible": 15,
+   "tauxReel": 17.70186335403727,
+   "tauxMesure": 11.677018633540373,
+   "vp": 188,
+   "fp": 0,
+   "fn": 97,
+   "mots": 1610
+  },
+  {
+   "mode": "legere",
+   "cible": 15,
+   "tauxReel": 16.38689048760991,
+   "tauxMesure": 8.47322142286171,
+   "vp": 106,
+   "fp": 0,
+   "fn": 99,
+   "mots": 1251
+  },
+  {
+   "mode": "legere",
+   "cible": 15,
+   "tauxReel": 16.92169216921692,
+   "tauxMesure": 11.161116111611161,
+   "vp": 124,
+   "fp": 0,
+   "fn": 64,
+   "mots": 1111
+  },
+  {
+   "mode": "legere",
+   "cible": 15,
+   "tauxReel": 16.390858944050432,
+   "tauxMesure": 8.904649330181245,
+   "vp": 113,
+   "fp": 0,
+   "fn": 95,
+   "mots": 1269
+  },
+  {
+   "mode": "legere",
+   "cible": 20,
+   "tauxReel": 22.172396611858495,
+   "tauxMesure": 13.054309915296463,
+   "vp": 262,
+   "fp": 0,
+   "fn": 183,
+   "mots": 2007
+  },
+  {
+   "mode": "legere",
+   "cible": 20,
+   "tauxReel": 22.325581395348838,
+   "tauxMesure": 13.895348837209303,
+   "vp": 239,
+   "fp": 0,
+   "fn": 145,
+   "mots": 1720
+  },
+  {
+   "mode": "legere",
+   "cible": 20,
+   "tauxReel": 22.618276085547635,
+   "tauxMesure": 21.840570317563188,
+   "vp": 177,
+   "fp": 160,
+   "fn": 172,
+   "mots": 1543
+  },
+  {
+   "mode": "legere",
+   "cible": 20,
+   "tauxReel": 22.570911285455644,
+   "tauxMesure": 15.389257694628848,
+   "vp": 255,
+   "fp": 0,
+   "fn": 119,
+   "mots": 1657
+  },
+  {
+   "mode": "legere",
+   "cible": 25,
+   "tauxReel": 28.20838627700127,
+   "tauxMesure": 17.344345616264295,
+   "vp": 273,
+   "fp": 0,
+   "fn": 171,
+   "mots": 1574
+  },
+  {
+   "mode": "legere",
+   "cible": 25,
+   "tauxReel": 27.849308536003814,
+   "tauxMesure": 11.969480209823557,
+   "vp": 251,
+   "fp": 0,
+   "fn": 333,
+   "mots": 2097
+  },
+  {
+   "mode": "legere",
+   "cible": 25,
+   "tauxReel": 27.35519888346127,
+   "tauxMesure": 17.236566643405443,
+   "vp": 247,
+   "fp": 0,
+   "fn": 145,
+   "mots": 1433
+  },
+  {
+   "mode": "legere",
+   "cible": 25,
+   "tauxReel": 28.037383177570092,
+   "tauxMesure": 15.448048378229796,
+   "vp": 281,
+   "fp": 0,
+   "fn": 229,
+   "mots": 1819
+  },
+  {
+   "mode": "legere",
+   "cible": 35,
+   "tauxReel": 38.786867000556484,
+   "tauxMesure": 24.151363383416808,
+   "vp": 434,
+   "fp": 0,
+   "fn": 263,
+   "mots": 1797
+  },
+  {
+   "mode": "legere",
+   "cible": 35,
+   "tauxReel": 38.70151770657673,
+   "tauxMesure": 22.17537942664418,
+   "vp": 526,
+   "fp": 0,
+   "fn": 392,
+   "mots": 2372
+  },
+  {
+   "mode": "legere",
+   "cible": 35,
+   "tauxReel": 37.906724511930584,
+   "tauxMesure": 22.45119305856833,
+   "vp": 414,
+   "fp": 0,
+   "fn": 285,
+   "mots": 1844
+  },
+  {
+   "mode": "legere",
+   "cible": 35,
+   "tauxReel": 37.95217657878602,
+   "tauxMesure": 20.23298589822195,
+   "vp": 330,
+   "fp": 0,
+   "fn": 289,
+   "mots": 1631
+  },
+  {
+   "mode": "profonde",
+   "cible": 0,
+   "tauxReel": 0,
+   "tauxMesure": 0,
+   "vp": 0,
+   "fp": 0,
+   "fn": 0,
+   "mots": 1445
+  },
+  {
+   "mode": "profonde",
+   "cible": 0,
+   "tauxReel": 0,
+   "tauxMesure": 0,
+   "vp": 0,
+   "fp": 0,
+   "fn": 0,
+   "mots": 1219
+  },
+  {
+   "mode": "profonde",
+   "cible": 0,
+   "tauxReel": 0,
+   "tauxMesure": 0,
+   "vp": 0,
+   "fp": 0,
+   "fn": 0,
+   "mots": 1197
+  },
+  {
+   "mode": "profonde",
+   "cible": 0,
+   "tauxReel": 0,
+   "tauxMesure": 15.414258188824663,
+   "vp": 0,
+   "fp": 160,
+   "fn": 0,
+   "mots": 1038
+  },
+  {
+   "mode": "profonde",
+   "cible": 5,
+   "tauxReel": 5.147058823529412,
+   "tauxMesure": 3.9705882352941178,
+   "vp": 54,
+   "fp": 0,
+   "fn": 16,
+   "mots": 1360
+  },
+  {
+   "mode": "profonde",
+   "cible": 5,
+   "tauxReel": 5.043227665706052,
+   "tauxMesure": 2.809798270893372,
+   "vp": 39,
+   "fp": 0,
+   "fn": 31,
+   "mots": 1388
+  },
+  {
+   "mode": "profonde",
+   "cible": 5,
+   "tauxReel": 4.830569574621485,
+   "tauxMesure": 1.658255227108868,
+   "vp": 23,
+   "fp": 0,
+   "fn": 44,
+   "mots": 1387
+  },
+  {
+   "mode": "profonde",
+   "cible": 5,
+   "tauxReel": 4.886267902274642,
+   "tauxMesure": 2.1061499578770007,
+   "vp": 25,
+   "fp": 0,
+   "fn": 33,
+   "mots": 1187
+  },
+  {
+   "mode": "profonde",
+   "cible": 10,
+   "tauxReel": 9.839650145772595,
+   "tauxMesure": 6.19533527696793,
+   "vp": 85,
+   "fp": 0,
+   "fn": 50,
+   "mots": 1372
+  },
+  {
+   "mode": "profonde",
+   "cible": 10,
+   "tauxReel": 10.137195121951219,
+   "tauxMesure": 6.6310975609756095,
+   "vp": 87,
+   "fp": 0,
+   "fn": 46,
+   "mots": 1312
+  },
+  {
+   "mode": "profonde",
+   "cible": 10,
+   "tauxReel": 9.968051118210862,
+   "tauxMesure": 6.261980830670926,
+   "vp": 98,
+   "fp": 0,
+   "fn": 58,
+   "mots": 1565
+  },
+  {
+   "mode": "profonde",
+   "cible": 10,
+   "tauxReel": 9.927797833935019,
+   "tauxMesure": 5.6859205776173285,
+   "vp": 63,
+   "fp": 0,
+   "fn": 47,
+   "mots": 1108
+  },
+  {
+   "mode": "profonde",
+   "cible": 15,
+   "tauxReel": 14.621601763409258,
+   "tauxMesure": 10.50698016164585,
+   "vp": 143,
+   "fp": 0,
+   "fn": 56,
+   "mots": 1361
+  },
+  {
+   "mode": "profonde",
+   "cible": 15,
+   "tauxReel": 15.311308767471411,
+   "tauxMesure": 8.386277001270647,
+   "vp": 132,
+   "fp": 0,
+   "fn": 109,
+   "mots": 1574
+  },
+  {
+   "mode": "profonde",
+   "cible": 15,
+   "tauxReel": 15.10204081632653,
+   "tauxMesure": 9.877551020408163,
+   "vp": 121,
+   "fp": 0,
+   "fn": 64,
+   "mots": 1225
+  },
+  {
+   "mode": "profonde",
+   "cible": 15,
+   "tauxReel": 15.059687786960515,
+   "tauxMesure": 7.3461891643709825,
+   "vp": 80,
+   "fp": 0,
+   "fn": 84,
+   "mots": 1089
+  },
+  {
+   "mode": "profonde",
+   "cible": 20,
+   "tauxReel": 19.596541786743515,
+   "tauxMesure": 9.798270893371757,
+   "vp": 136,
+   "fp": 0,
+   "fn": 136,
+   "mots": 1388
+  },
+  {
+   "mode": "profonde",
+   "cible": 20,
+   "tauxReel": 20.29320987654321,
+   "tauxMesure": 11.805555555555555,
+   "vp": 153,
+   "fp": 0,
+   "fn": 110,
+   "mots": 1296
+  },
+  {
+   "mode": "profonde",
+   "cible": 20,
+   "tauxReel": 19.96779388083736,
+   "tauxMesure": 10.950080515297907,
+   "vp": 204,
+   "fp": 0,
+   "fn": 168,
+   "mots": 1863
+  },
+  {
+   "mode": "profonde",
+   "cible": 20,
+   "tauxReel": 20.02262443438914,
+   "tauxMesure": 15.10180995475113,
+   "vp": 267,
+   "fp": 0,
+   "fn": 87,
+   "mots": 1768
+  },
+  {
+   "mode": "profonde",
+   "cible": 25,
+   "tauxReel": 24.544419134396357,
+   "tauxMesure": 24.544419134396357,
+   "vp": 271,
+   "fp": 160,
+   "fn": 160,
+   "mots": 1756
+  },
+  {
+   "mode": "profonde",
+   "cible": 25,
+   "tauxReel": 24.93606138107417,
+   "tauxMesure": 16.687979539641944,
+   "vp": 261,
+   "fp": 0,
+   "fn": 129,
+   "mots": 1564
+  },
+  {
+   "mode": "profonde",
+   "cible": 25,
+   "tauxReel": 24.96954933008526,
+   "tauxMesure": 14.372716199756395,
+   "vp": 236,
+   "fp": 0,
+   "fn": 174,
+   "mots": 1642
+  },
+  {
+   "mode": "profonde",
+   "cible": 25,
+   "tauxReel": 24.83383685800604,
+   "tauxMesure": 16.012084592145015,
+   "vp": 265,
+   "fp": 0,
+   "fn": 146,
+   "mots": 1655
+  },
+  {
+   "mode": "profonde",
+   "cible": 35,
+   "tauxReel": 34.98389694041868,
+   "tauxMesure": 20.491143317230275,
+   "vp": 509,
+   "fp": 0,
+   "fn": 360,
+   "mots": 2484
+  },
+  {
+   "mode": "profonde",
+   "cible": 35,
+   "tauxReel": 34.79177648919347,
+   "tauxMesure": 20.822351080653664,
+   "vp": 395,
+   "fp": 0,
+   "fn": 265,
+   "mots": 1897
+  },
+  {
+   "mode": "profonde",
+   "cible": 35,
+   "tauxReel": 35.08691674290942,
+   "tauxMesure": 18.38975297346752,
+   "vp": 402,
+   "fp": 0,
+   "fn": 365,
+   "mots": 2186
+  },
+  {
+   "mode": "profonde",
+   "cible": 35,
+   "tauxReel": 35.43173117822203,
+   "tauxMesure": 22.24585282858358,
+   "vp": 523,
+   "fp": 0,
+   "fn": 310,
+   "mots": 2351
+  }
+ ]
+}

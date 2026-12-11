@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SknIADetector : similitude et marques d'écriture IA</title>
+<meta name="description" content="Logiciel local de mesure de la similitude et des marques d'écriture IA pour mémoires et thèses, au regard du seuil de 20 % du CAMES.">
+<style>
+:root{--fond:#f6f7f2;--surface:#fff;--texte:#1b1f1a;--doux:#565d53;--ligne:#dfe3d8;--vert:#1e7b3c;--vert-c:#e3f2e7;--rouge:#c0392b;--rouge-c:#fbe5e2;--jaune:#e3a800;--jaune-c:#fff4cc}
+@media (prefers-color-scheme:dark){:root{--fond:#121512;--surface:#1b201b;--texte:#e8ece5;--doux:#a3ab9f;--ligne:#2f372e;--vert:#5cc27f;--vert-c:#183322;--rouge:#f07a6c;--rouge-c:#3a1d19;--jaune:#f2c443;--jaune-c:#3a3112}}
+*{box-sizing:border-box}body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.bandeau{height:6px;background:linear-gradient(90deg,var(--vert) 0 33.3%,var(--jaune) 33.3% 66.6%,var(--rouge) 66.6%)}
+main{max-width:880px;margin:0 auto;padding:40px 18px 70px}
+h1{font-size:2.1rem;margin:0;letter-spacing:-.01em}h2{font-size:1.3rem;margin:44px 0 12px}h3{font-size:1.02rem;margin:18px 0 6px}
+.accroche{font-size:1.12rem;color:var(--doux);margin:8px 0 26px;max-width:680px}
+.bouton{display:inline-block;background:var(--vert);color:#fff;text-decoration:none;padding:11px 18px;border-radius:9px;font-weight:600}
+@media (prefers-color-scheme:dark){.bouton{color:#0d2014}}
+.petit{color:var(--doux);font-size:.9rem}
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.carte{background:var(--surface);border:1px solid var(--ligne);border-left:5px solid var(--ligne);border-radius:11px;padding:14px 16px}
+.carte.v{border-left-color:var(--vert)}.carte.j{border-left-color:var(--jaune)}.carte.r{border-left-color:var(--rouge)}
+.carte b{display:block;margin-bottom:4px}
+table{width:100%;border-collapse:collapse;background:var(--surface);font-size:.93rem;border:1px solid var(--ligne);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ligne);vertical-align:top}th{color:var(--doux);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tw{overflow-x:auto}
+.encadre{border-radius:11px;padding:14px 16px;border:1px solid var(--jaune);background:var(--jaune-c)}
+.encadre.r{border-color:var(--rouge);background:var(--rouge-c)}
+pre{background:var(--surface);border:1px solid var(--ligne);border-radius:9px;padding:12px 14px;overflow-x:auto;font-size:.9rem}
+code{font-family:ui-monospace,Consolas,monospace}
+a{color:var(--vert)}ol li,ul li{margin:4px 0}
+footer{margin-top:56px;color:var(--doux);font-size:.88rem;border-top:1px solid var(--ligne);padding-top:14px}
+</style></head><body><div class="bandeau"></div><main>
+
+<h1>SknIADetector</h1>
+<p class="accroche">Un logiciel à installer sur votre ordinateur pour mesurer le taux de similitude et repérer les marques d'écriture IA dans un mémoire ou une thèse, avant le dépôt. Vos documents ne quittent pas votre machine.</p>
+<p><a class="bouton" href="https://github.com/ZintaSkn/SknIADetector/releases/download/v1.2.0/SknIADetector-1.2.0-windows.zip" download>Télécharger pour Windows (70 Mo, sans installation)</a></p>
+<p class="petit">Décompressez, puis double-cliquez sur « Lancer SknIADetector.cmd ». Pour macOS ou Linux : <a href="https://github.com/ZintaSkn/SknIADetector/releases/download/v1.2.0/SknIADetector-1.2.0.zip" download>version standard (160 Ko)</a>, qui nécessite Node.js 20 ou plus récent.</p>
+
+<h2>Ce qu'il fait</h2>
+<div class="grille">
+ <div class="carte v"><b>Formats</b>Word (.docx), PDF, LaTeX (avec ses fichiers inclus, ou un projet .zip), Google Docs partagé, texte. Jusqu'à 1 500 pages.</div>
+ <div class="carte v"><b>Similitude</b>Compare le document à vos propres documents de référence, à Wikipédia (français et anglais) et aux résumés de HAL et d'OpenAlex. Repère le copier-coller et les reformulations légères.</div>
+ <div class="carte j"><b>Marques d'écriture IA</b>Un modèle de style et la liste de marques du guide sknhumanizer désignent les passages à relire.</div>
+ <div class="carte r"><b>Seuil du CAMES</b>Compare le taux au seuil de 20 % du CAMES et vise 10 % par défaut. Le bilan passe au vert, au jaune ou au rouge.</div>
+ <div class="carte v"><b>Plan de correction</b>Classe les passages à citer ou à reformuler en premier pour passer sous la cible, et fournit une version de travail corrigée.</div>
+ <div class="carte v"><b>Références vérifiées</b>Chaque référence de la bibliographie est recherchée dans Crossref, HAL, OpenLibrary et doi.org. Les références introuvables, les DOI inexistants et les écarts d'année ou d'auteur sont signalés, ainsi que les citations absentes de la bibliographie.</div>
+ <div class="carte v"><b>Citations prêtes à l'emploi</b>Pour chaque source retrouvée, la citation en APA 7 et en ISO 690, à copier en un clic.</div>
+ <div class="carte j"><b>Mise à jour</b>Lit chaque semaine la page Wikipédia sur les signes d'écriture IA et suit les publications récentes ; vous validez chaque nouveau terme.</div>
+</div>
+
+<h2>Ce qu'il vaut : résultats mesurés</h2>
+<p>Mesures faites sur 166 résumés humains en français publiés sur HAL entre 2005 et 2019 et sur 60 résumés rédigés par deux modèles d'IA à partir des mêmes titres. Le détail et les scripts sont dans le fichier EVALUATION.md de l'archive.</p>
+
+<h3>Similitude (84 documents à taux de copie connu)</h3>
+<div class="tw"><table>
+<tr><th>Type de copie</th><th>Mots copiés retrouvés</th><th>Signalements justes</th><th>Verdict à 20 % juste</th></tr>
+<tr><td>Copier-coller</td><td class="n">94,8 %</td><td class="n">97,9 %</td><td class="n">27 sur 28</td></tr>
+<tr><td>Copie légèrement retouchée</td><td class="n">57,3 %</td><td class="n">96,7 %</td><td class="n">21 sur 28</td></tr>
+<tr><td>Copie fortement retouchée</td><td class="n">60,0 %</td><td class="n">93,5 %</td><td class="n">22 sur 28</td></tr>
+</table></div>
+<p class="petit">Une copie retouchée est sous-estimée d'environ 7 points en moyenne.</p>
+
+<h3>Texte généré par IA</h3>
+<div class="tw"><table>
+<tr><th>Mesure</th><th>Résultat</th></tr>
+<tr><td>Séparation humain / IA (AUC, validation croisée)</td><td class="n">0,90</td></tr>
+<tr><td>Textes humains signalés à tort</td><td class="n">environ 5 %</td></tr>
+<tr><td>Textes IA repérés</td><td class="n">environ 35 %</td></tr>
+</table></div>
+
+<h3>Vérification des références (60 références)</h3>
+<div class="tw"><table>
+<tr><th>Mesure</th><th>Résultat</th></tr>
+<tr><td>Vraies références d'articles confirmées</td><td class="n">29 sur 30</td></tr>
+<tr><td>Références inventées signalées</td><td class="n">30 sur 30</td></tr>
+</table></div>
+<p class="petit">Les références inventées reprenaient de vrais auteurs et de vraies revues avec un titre recomposé, comme le font les outils d'IA. Les vraies références sont des articles indexés dans Crossref ; les rapports, lois et ouvrages locaux, rarement indexés, peuvent ressortir « introuvables » sans être faux.</p>
+
+<div class="encadre r" style="margin-top:16px"><b>À lire avant d'utiliser le taux IA.</b> Il repère environ un texte IA sur trois et signale à tort environ un texte humain sur vingt. Il désigne des passages à relire ; il ne prouve rien. Aucune décision disciplinaire ne devrait reposer sur ce taux.</div>
+
+<h2>Limites</h2>
+<ul>
+ <li>La similitude n'est mesurée que sur les sources consultées. Les bases privées de Compilatio ou de Turnitin, les mémoires non publiés et les articles payants ne sont pas couverts : un taux bas ici ne garantit pas un taux bas sur la plateforme de votre établissement. Ajoutez les documents de votre domaine dans le dossier <code>corpus</code> pour réduire l'écart.</li>
+ <li>Le modèle IA a été évalué sur des résumés universitaires. Sur d'autres genres de texte, sa précision n'est pas mesurée.</li>
+ <li>Le seuil de 20 % vient du Guide d'évaluation des enseignants-chercheurs et chercheurs (GEE-CC) 2024-2028 du CAMES. Le CAMES ne fixe aucun seuil pour le texte généré par IA.</li>
+ <li>Le logiciel propose de citer ou de reformuler en gardant la référence. Il n'aide pas à tromper un détecteur.</li>
+</ul>
+
+<h2>Installation</h2>
+<h3>Windows</h3>
+<ol>
+ <li>Téléchargez la version Windows et décompressez-la (clic droit, Extraire tout).</li>
+ <li>Double-cliquez sur « Lancer SknIADetector.cmd ». L'interface s'ouvre dans votre navigateur.</li>
+ <li>Si Windows SmartScreen s'affiche, choisissez « Informations complémentaires » puis « Exécuter quand même » : le lanceur n'est pas signé.</li>
+</ol>
+<h3>macOS et Linux</h3>
+<ol>
+ <li>Installez Node.js (version 20 ou plus) depuis <a href="https://nodejs.org" rel="noopener">nodejs.org</a>.</li>
+ <li>Téléchargez et décompressez l'archive.</li>
+ <li>Dans le dossier <code>SknIADetector</code>, ouvrez un terminal et lancez :</li>
+</ol>
+<pre><code>npm install
+npm start</code></pre>
+<p>Ouvrez ensuite <code>http://127.0.0.1:8765</code> dans votre navigateur et déposez votre document. Pour vérifier l'installation : <code>npm test</code>.</p>
+
+<h2>Confidentialité</h2>
+<p>L'analyse se fait sur votre ordinateur. Si vous cochez la recherche web, seuls des extraits de phrases sont envoyés à Wikipédia, HAL et OpenAlex, et les références de la bibliographie à Crossref, HAL, OpenLibrary et doi.org. La réécriture assistée par IA est facultative, désactivée par défaut, et demande votre accord explicite avant d'envoyer un passage.</p>
+
+<footer>SknIADetector 1.2.0, décembre 2026. Fondé sur le guide d'écriture sknhumanizer.</footer>
+</main></body></html>

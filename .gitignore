@@ -1,0 +1,9 @@
+node_modules/
+rapports/*
+!rapports/.garder
+corpus/*
+!corpus/.garder
+test/tmp/
+data/etat-maj.json
+data/index-corpus.json
+evaluation/donnees/humains.json

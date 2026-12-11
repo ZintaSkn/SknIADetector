@@ -1,0 +1,97 @@
+{
+  "pagesMax": 1500,
+  "motsParPageEstimes": 300,
+  "port": 8765,
+  "seuils": {
+    "similariteCAMES": 20,
+    "similariteCible": 10,
+    "segmentIA": 0.5,
+    "marquesFortes": 0.8,
+    "note": "Le GEE-CC 2024-2028 du CAMES declare irrecevable un dossier dont une production presente un taux de plagiat ou de similitude >= 20 %. similariteCible est une marge de securite choisie localement, pas une regle du CAMES. Le CAMES ne fixe pas de seuil pour le texte genere par IA. marquesFortes : indice de marques au-dela duquel une phrase est signalee meme si le modele stylometrique ne la signale pas."
+  },
+  "similarite": {
+    "k": 5,
+    "fenetre": 4,
+    "kReformulation": 2,
+    "motsMinParCorrespondance": 8,
+    "dossierCorpus": "corpus",
+    "archiverSoumissions": false
+  },
+  "web": {
+    "actif": true,
+    "phrasesMax": 400,
+    "dureeMaxSecondes": 240,
+    "phrasesMaxApprofondi": 3000,
+    "dureeMaxApprofondiSecondes": 1800,
+    "pauseMs": 150,
+    "sources": [
+      "wikipedia-fr",
+      "wikipedia-en",
+      "openalex",
+      "hal"
+    ],
+    "openalexCle": "",
+    "note": "OpenAlex exige depuis 2026 une cle gratuite (openalex.org) quand le budget partage de l'adresse IP est epuise. Sans cle, la source est retiree de l'analyse et le bilan le signale.",
+    "userAgent": "SknIADetector/1.0 (outil local d'analyse de documents)"
+  },
+  "securite": {
+    "televersementMaxMo": 300
+  },
+  "ia": {
+    "tailleSegment": 250,
+    "exceptionsMarqueurs": [
+      "developpement(?:s)? durable(?:s)?",
+      "objectifs? de developpement durable",
+      "(?:gestion|agriculture|croissance|paix|solution|urbanisation|energie|mobilite) durables?",
+      "biens? durables?",
+      "mots?[- ]cles?",
+      "key ?words?",
+      "sustainable development",
+      "durable goods",
+      "cle (?:de repartition|usb)",
+      "sert de (?:base|reference|support|cadre)"
+    ]
+  },
+  "miseAJour": {
+    "joursEntreMAJ": 7,
+    "validationAutomatique": false,
+    "sourcesMarqueurs": [
+      {
+        "nom": "Wikipedia:Signs of AI writing",
+        "type": "mediawiki",
+        "api": "https://en.wikipedia.org/w/api.php",
+        "page": "Wikipedia:Signs_of_AI_writing",
+        "langue": "en"
+      },
+      {
+        "nom": "Wikipedia:Intelligence artificielle generative",
+        "type": "mediawiki",
+        "api": "https://fr.wikipedia.org/w/api.php",
+        "page": "Wikipédia:Intelligence_artificielle_générative",
+        "langue": "fr"
+      }
+    ],
+    "veillePublications": [
+      {
+        "nom": "arXiv",
+        "type": "arxiv",
+        "requete": "all:\"LLM\" AND (all:\"word overuse\" OR all:\"excess vocabulary\" OR all:\"AI-generated text\" OR all:\"stylometric\")"
+      },
+      {
+        "nom": "OpenAlex",
+        "type": "openalex",
+        "requete": "linguistic markers AI-generated text detection"
+      }
+    ]
+  },
+  "reecriture": {
+    "modele": "claude-opus-5-5",
+    "passagesMax": 40
+  },
+  "references": {
+    "actif": true,
+    "max": 400,
+    "paralleles": 3,
+    "note": "Vérification des références dans Crossref, HAL, OpenLibrary et doi.org (seulement si la recherche web est cochée)."
+  }
+}

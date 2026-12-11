@@ -1,0 +1,17 @@
+{
+ "textes": {
+  "humains": 166,
+  "ia": 60
+ },
+ "aucValidationCroisee": 0.9010441767068273,
+ "aucMin": 0.8936746987951807,
+ "aucMax": 0.9041164658634538,
+ "seuil": 0.7654830325144979,
+ "fauxPositifs": 0.05,
+ "detection": 0.35333333333333333,
+ "seuilStrict": 0.8612265560131955,
+ "fauxPositifsStrict": 0.010240963855421687,
+ "detectionStrict": 0.06666666666666667,
+ "date": "2026-12-10",
+ "corpus": "Résumés HAL en français 2005-2019 (humains) ; résumés rédigés par deux modèles Claude à partir des mêmes titres (IA)"
+}

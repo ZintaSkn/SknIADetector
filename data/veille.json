@@ -1,0 +1,272 @@
+[
+  {
+    "id": "http://arxiv.org/abs/2610.11848v2",
+    "titre": "SemField: A Simple, Linear, Continuous, yet Robust Semantic Watermark",
+    "date": "2026-10-08",
+    "url": "http://arxiv.org/abs/2610.11848v2",
+    "source": "arXiv",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "http://arxiv.org/abs/2610.17306v4",
+    "titre": "Calibrating LLM Explanations to Human Decisions with Reinforcement Learning",
+    "date": "2026-10-12",
+    "url": "http://arxiv.org/abs/2610.17306v4",
+    "source": "arXiv",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "http://arxiv.org/abs/2610.28434v1",
+    "titre": "Every Model Leaves a Trace: Multi-Resolution LLM Fingerprinting",
+    "date": "2026-10-20",
+    "url": "http://arxiv.org/abs/2610.28434v1",
+    "source": "arXiv",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "http://arxiv.org/abs/2610.29162v1",
+    "titre": "Why is AI-generated language so hard to understand?",
+    "date": "2026-10-21",
+    "url": "http://arxiv.org/abs/2610.29162v1",
+    "source": "arXiv",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "http://arxiv.org/abs/2610.41232v1",
+    "titre": "TRIDENT and SHAKTI: A Framework and Benchmark for Hindi AI-Text Detection",
+    "date": "2026-10-30",
+    "url": "http://arxiv.org/abs/2610.41232v1",
+    "source": "arXiv",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "http://arxiv.org/abs/2611.01427v1",
+    "titre": "Towards Fine-grained and Robust Detection of Human-AI Co-authorship",
+    "date": "2026-11-01",
+    "url": "http://arxiv.org/abs/2611.01427v1",
+    "source": "arXiv",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "http://arxiv.org/abs/2611.05771v1",
+    "titre": "How Well Can Large Language Models Impersonate Individual Authors? A Comparative Evaluation",
+    "date": "2026-11-04",
+    "url": "http://arxiv.org/abs/2611.05771v1",
+    "source": "arXiv",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "http://arxiv.org/abs/2611.16929v1",
+    "titre": "SPADE: Soft Prompts for Ai-text DEtection",
+    "date": "2026-11-12",
+    "url": "http://arxiv.org/abs/2611.16929v1",
+    "source": "arXiv",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "http://arxiv.org/abs/2611.19305v1",
+    "titre": "Fundamental Limits of Statistical Watermarking for LLMs with Fixed and Optimizable Common Randomness",
+    "date": "2026-11-14",
+    "url": "http://arxiv.org/abs/2611.19305v1",
+    "source": "arXiv",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "http://arxiv.org/abs/2611.24888v1",
+    "titre": "Who are you? The Personal Imitation Game",
+    "date": "2026-11-18",
+    "url": "http://arxiv.org/abs/2611.24888v1",
+    "source": "arXiv",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "http://arxiv.org/abs/2611.35225v1",
+    "titre": "SurfacePrint: Typographic Fingerprints of LLMs",
+    "date": "2026-11-25",
+    "url": "http://arxiv.org/abs/2611.35225v1",
+    "source": "arXiv",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "http://arxiv.org/abs/2611.39357v1",
+    "titre": "Learning Transformation-Induced Representational Differences for Multilingual AI-Generated Text Detection",
+    "date": "2026-11-29",
+    "url": "http://arxiv.org/abs/2611.39357v1",
+    "source": "arXiv",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "http://arxiv.org/abs/2612.00404v1",
+    "titre": "AIDetx2: Lightweight and Explainable Detection of AI-Generated Text",
+    "date": "2026-11-30",
+    "url": "http://arxiv.org/abs/2612.00404v1",
+    "source": "arXiv",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "http://arxiv.org/abs/2612.02621v1",
+    "titre": "Multimodal AI Detection In Two Words",
+    "date": "2026-12-01",
+    "url": "http://arxiv.org/abs/2612.02621v1",
+    "source": "arXiv",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "http://arxiv.org/abs/2612.07623v1",
+    "titre": "SPEAR: Span-focused and Persona-Enhanced AI Text Detection",
+    "date": "2026-12-04",
+    "url": "http://arxiv.org/abs/2612.07623v1",
+    "source": "arXiv",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "https://openalex.org/W7239606847",
+    "titre": "Every Breath You Take: The Role of Respiration in Verbal Tasks Across the Adult Lifespan",
+    "date": "2026-12-09",
+    "url": "https://openalex.org/W7239606847",
+    "source": "OpenAlex",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "https://openalex.org/W7204270751",
+    "titre": "Extracorporeal membrane oxygenation associated cerebral microbleeds: A systematic review and meta analysis",
+    "date": "2026-12-09",
+    "url": "https://doi.org/10.5492/wjccm.120778",
+    "source": "OpenAlex",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "https://openalex.org/W7160306615",
+    "titre": "Reliability of LLM-based citation sentiment analysis under structural and semantic pressure: a holistic pressure index approach for scientometric inference",
+    "date": "2026-12-09",
+    "url": "https://doi.org/10.1007/s11192-026-05907-4",
+    "source": "OpenAlex",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "https://openalex.org/W7236781222",
+    "titre": "Constructing Dynamic Conversations with Neural Back-channel Generation and Voice-line Scheduling",
+    "date": "2026-12-10",
+    "url": "https://doi.org/10.1145/3828647.3857292",
+    "source": "OpenAlex",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "https://openalex.org/W7242689792",
+    "titre": "Application of Adaptive Learning Technologies in Maritime Education and Training",
+    "date": "2026-12-17",
+    "url": "https://openalex.org/W7242689792",
+    "source": "OpenAlex",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "https://openalex.org/W7241975075",
+    "titre": "Cohort forensics: Tracing the stylistic evolution and covert influence of GenAI in open assessments",
+    "date": "2026-12-17",
+    "url": "https://doi.org/10.5281/zenodo.24705420",
+    "source": "OpenAlex",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "https://openalex.org/W7134249695",
+    "titre": "BEYOND DETECTION: A HUMAN-CENTERED APPROACH TO INTEGRITY IN THE AGE OF GENAI",
+    "date": "2026-12-27",
+    "url": "https://doi.org/10.47722/imrj.2001.67",
+    "source": "OpenAlex",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "https://openalex.org/W7249667304",
+    "titre": "AI-Powered Translation Technologies for Multilingual and Intercultural Communication",
+    "date": "2026-12-30",
+    "url": "https://doi.org/10.58346/jowua.2026.i4.133",
+    "source": "OpenAlex",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "https://openalex.org/W7242516950",
+    "titre": "Interactive Sign Language Translation for Deaf and Hard-of-Hearing Users Using Computer Vision and Large Language Models",
+    "date": "2026-12-30",
+    "url": "https://doi.org/10.58346/jowua.2026.i4.014",
+    "source": "OpenAlex",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "https://openalex.org/W7222833302",
+    "titre": "THE USE OF ARTIFICIAL INTELLIGENCE IN FORENSIC SCIENCE: CHALLENGES AND PROSPECTS",
+    "date": "2026-12-30",
+    "url": "https://doi.org/10.69635/mssl.2026.2.4.68",
+    "source": "OpenAlex",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "https://openalex.org/W7235568065",
+    "titre": "AgentShield Hybrid Runtime Firewall Architecture for Secure Tool Governance in Agentic Large Language Model Systems",
+    "date": "2026-12-31",
+    "url": "https://doi.org/10.22266/ijies2026.1231.11",
+    "source": "OpenAlex",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "https://openalex.org/W7235053518",
+    "titre": "ArabAgentHallu: Towards Benchmarking Hallucination Judgment and Attribution in Arabic LLM Based Agents",
+    "date": "2026-12-31",
+    "url": "https://doi.org/10.22266/ijies2026.1231.45",
+    "source": "OpenAlex",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "https://openalex.org/W7223941668",
+    "titre": "University chemistry instructors’ perspectives on generative AI in teaching and learning: an exploratory multi-country study",
+    "date": "2027-01-01",
+    "url": "https://doi.org/10.1039/d6rp00441e",
+    "source": "OpenAlex",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "https://openalex.org/W7223178517",
+    "titre": "Knowledge Graph Construction from Science Educational Text Passages Using LearnGraph-AI-Based Deep Language Models",
+    "date": "2027-01-01",
+    "url": "https://doi.org/10.32604/cmc.2026.085656",
+    "source": "OpenAlex",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  },
+  {
+    "id": "https://openalex.org/W7221067433",
+    "titre": "Review of Deep Learning-Based Deepfake Video Detection: Technologies, Real-World Challenges, and Future Perspectives",
+    "date": "2027-01-01",
+    "url": "https://doi.org/10.32604/cmc.2026.085860",
+    "source": "OpenAlex",
+    "trouveLe": "2026-12-10",
+    "lu": false
+  }
+]

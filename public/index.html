@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>SknIADetector</title>
+<style>
+:root{
+ --fond:#f6f7f2;--surface:#fff;--texte:#1b1f1a;--doux:#5a6157;--ligne:#dfe3d8;
+ --vert:#1e7b3c;--vert-c:#e3f2e7;--rouge:#c0392b;--rouge-c:#fbe5e2;--jaune:#e3a800;--jaune-c:#fff4cc;--jaune-t:#6b4f00;
+ --acc:var(--vert);--acc-t:#fff}
+@media (prefers-color-scheme:dark){:root{
+ --fond:#121512;--surface:#1b201b;--texte:#e8ece5;--doux:#a3ab9f;--ligne:#2f372e;
+ --vert:#5cc27f;--vert-c:#183322;--rouge:#f07a6c;--rouge-c:#3a1d19;--jaune:#f2c443;--jaune-c:#3a3112;--jaune-t:#f2c443;--acc-t:#0d2014}}
+*{box-sizing:border-box}body{margin:0;background:var(--fond);color:var(--texte);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.bandeau{height:6px;background:linear-gradient(90deg,var(--vert) 0 33.3%,var(--jaune) 33.3% 66.6%,var(--rouge) 66.6%)}
+main{max-width:940px;margin:0 auto;padding:26px 16px 60px}h1{font-size:1.45rem;margin:0}h2{font-size:1.08rem;margin:0 0 12px}h3{font-size:.98rem;margin:16px 0 6px}
+.sous{color:var(--doux);margin:4px 0 22px}.bloc{background:var(--surface);border:1px solid var(--ligne);border-radius:12px;padding:18px;margin-bottom:16px}
+.depot{border:2px dashed var(--ligne);border-radius:10px;padding:26px;text-align:center;cursor:pointer;color:var(--doux)}.depot.survol{border-color:var(--vert);background:var(--vert-c);color:var(--texte)}
+input[type=url]{flex:1;min-width:240px;padding:9px 10px;border:1px solid var(--ligne);border-radius:8px;background:var(--fond);color:var(--texte);font:inherit}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:var(--acc-t);cursor:pointer}button.sec{background:transparent;color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+button.rouge{border-color:var(--rouge);color:var(--rouge);background:transparent}
+.ligne{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}label{display:flex;gap:8px;align-items:flex-start}
+.journal{font:13px/1.5 ui-monospace,Consolas,monospace;color:var(--doux);max-height:160px;overflow:auto;white-space:pre-wrap;margin-top:10px}
+.progression{height:6px;border-radius:3px;background:var(--ligne);overflow:hidden;margin-top:10px}.progression i{display:block;height:100%;width:30%;background:linear-gradient(90deg,var(--vert),var(--jaune),var(--rouge));animation:va 1.4s ease-in-out infinite alternate}
+@keyframes va{from{margin-left:0}to{margin-left:70%}}
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.c{border:1px solid var(--ligne);border-left:5px solid var(--ligne);border-radius:10px;padding:12px}.c .v{font-size:1.7rem;font-weight:650;font-variant-numeric:tabular-nums}.c .l{color:var(--doux);font-size:.85rem}
+.c.vert{border-left-color:var(--vert)}.c.jaune{border-left-color:var(--jaune)}.c.rouge{border-left-color:var(--rouge)}
+.vert .v,.t-vert{color:var(--vert)}.rouge .v,.t-rouge{color:var(--rouge)}.jaune .v,.t-jaune{color:var(--jaune-t)}
+.bilan{border-radius:12px;padding:14px 16px;margin:14px 0;border:1px solid}
+.bilan.conforme{background:var(--vert-c);border-color:var(--vert)}.bilan.incomplet,.bilan.a_surveiller{background:var(--jaune-c);border-color:var(--jaune)}.bilan.irrecevable{background:var(--rouge-c);border-color:var(--rouge)}
+.bilan .titre{font-weight:650;font-size:1.05rem}
+.feu{display:inline-flex;gap:4px;vertical-align:-2px;margin-right:8px}.feu i{width:12px;height:12px;border-radius:50%;background:var(--ligne)}
+.feu i.on.v{background:var(--vert)}.feu i.on.j{background:var(--jaune)}.feu i.on.r{background:var(--rouge)}
+.jauge{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--vert) 0 50%,var(--jaune) 50% 100%);margin:8px 0 2px;overflow:visible}
+.jauge.z{background:linear-gradient(90deg,var(--vert) 0 25%,var(--jaune) 25% 50%,var(--rouge) 50%)}
+.jauge b{position:absolute;top:-4px;width:4px;height:18px;border-radius:2px;background:var(--texte)}
+.graduation{display:flex;justify-content:space-between;font-size:.75rem;color:var(--doux)}
+a{color:var(--vert)}.cache{display:none}.note{color:var(--doux);font-size:.88rem}
+table{width:100%;border-collapse:collapse;font-size:.88rem}td,th{text-align:left;padding:6px;border-bottom:1px solid var(--ligne);vertical-align:top}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.tw{overflow-x:auto}
+ol,ul{margin:4px 0;padding-left:22px}li{margin:3px 0}
+</style></head><body><div class="bandeau"></div><main>
+<h1>SknIADetector</h1><p class="sous" style="margin:2px 0 0">Similitude et marques d'écriture IA</p>
+<p class="sous">Word, PDF, LaTeX (.tex ou projet .zip), Google Docs. 1 500 pages au plus. L'analyse se fait sur cet ordinateur ; seuls des extraits de 8 mots partent vers Wikipédia, OpenAlex et HAL si la recherche web est cochée.</p>
+
+<div class="bloc">
+ <h2>Analyser un document</h2>
+ <div class="depot" id="depot">Déposez un fichier ici ou cliquez pour le choisir<input type="file" id="fichier" class="cache" accept=".docx,.pdf,.tex,.zip,.txt,.md"></div>
+ <div class="ligne"><input type="url" id="lien" placeholder="ou collez un lien Google Docs partagé (https://docs.google.com/document/d/...)"><button id="btnLien">Analyser le lien</button></div>
+ <div class="ligne"><label><input type="checkbox" id="web" checked> Rechercher aussi sur le web (Wikipédia, OpenAlex, HAL)</label></div>
+ <div class="ligne"><label><input type="radio" name="mode" value="standard" checked> Standard : jusqu'à 400 phrases testées, 4 min au plus</label>
+  <label><input type="radio" name="mode" value="approfondi"> Approfondi : jusqu'à 3 000 phrases, 30 min au plus (avant dépôt)</label></div>
+ <div class="progression cache" id="prog"><i></i></div>
+ <div class="journal" id="journal"></div>
+</div>
+
+<div class="bloc cache" id="resultats">
+ <h2>Bilan de l'analyse</h2>
+ <div id="bilan"></div>
+ <div class="chiffres" id="chiffres"></div>
+ <div id="details"></div>
+ <div class="ligne" id="liens"></div>
+ <div id="blocReecriture" style="margin-top:18px">
+  <h2>Réécriture assistée par Claude (facultatif)</h2>
+  <p class="note">Le rapport et le fichier de conseils proposent déjà des corrections passage par passage, sans IA. La réécriture assistée envoie les passages signalés à l'API d'Anthropic. Elle relève de la « production substantielle » : certains règlements l'interdisent.</p>
+  <label><input type="checkbox" id="c1"> Le règlement de mon établissement autorise cette aide et je la déclarerai.</label>
+  <label style="margin-top:6px"><input type="checkbox" id="c2"> Les passages ne contiennent pas de données personnelles d'enquêtés non anonymisées.</label>
+  <div class="ligne"><button id="btnReecrire" disabled>Proposer une réécriture</button><span class="note" id="infoReecriture"></span></div>
+ </div>
+</div>
+
+<div class="bloc">
+ <h2>Mise à jour des marqueurs</h2>
+ <div id="etatMaj" class="note"></div>
+ <div class="ligne"><button class="sec" id="btnMaj">Mettre à jour maintenant</button></div>
+ <div id="candidats" style="margin-top:12px"></div>
+ <details style="margin-top:12px"><summary>Veille : publications récentes sur les marques d'écriture IA</summary><div id="veille" class="tw"></div></details>
+</div>
+</main>
+<script>
+const JETON = '__JETON__';
+const $ = id => document.getElementById(id);
+const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = x => (x ?? 0).toFixed(1).replace('.', ',') + ' %';
+const lienSur = u => /^https?:\/\//i.test(u || '') ? e(u) : '#';
+const avecJeton = u => u + (u.includes('?') ? '&' : '?') + 'j=' + JETON;
+let travailAnalyse = null;
+
+async function api(url, opts = {}) {
+  const r = await fetch(url, { ...opts, headers: { 'X-Jeton': JETON, ...(opts.body && !(opts.body instanceof Blob) ? { 'Content-Type': 'application/json' } : {}), ...(opts.headers || {}) } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.erreur || 'Erreur ' + r.status);
+  return j;
+}
+function erreur(m) { $('prog').classList.add('cache'); $('journal').textContent += '\nErreur : ' + m; }
+
+async function suivre(id, surFin) {
+  for (;;) {
+    let t;
+    try { t = await api('/api/travail/' + id); } catch (x) { erreur(x.message); return; }
+    $('journal').textContent = t.journal.join('\n') + (t.erreur ? '\nErreur : ' + t.erreur : '');
+    $('journal').scrollTop = 1e9;
+    if (t.etat !== 'en cours' && t.etat !== 'en attente') { surFin(t); return; }
+    await new Promise(r => setTimeout(r, 1000));
+  }
+}
+
+// Couleur : vert sous la cible, jaune entre la cible et le seuil, rouge au-delà.
+const couleurSim = (x, cible, seuil) => x >= seuil ? 'rouge' : x > cible ? 'jaune' : 'vert';
+const couleurIA = x => x >= 30 ? 'rouge' : x >= 10 ? 'jaune' : 'vert';
+
+const LIBR = { divergente: ['à corriger', 't-jaune'], introuvable: ['introuvable', 't-rouge'], doi_invalide: ['DOI inexistant', 't-rouge'] };
+function blocRefs(R) {
+  if (!R || !R.total) return '<h3>Références</h3><p class="note">Aucune bibliographie détectée.</p>';
+  let h = `<h3>Références bibliographiques</h3><p>${R.total} trouvée(s)${R.enLigne ? ` : <span class="t-vert">${R.confirmees} confirmée(s)</span>, <span class="t-jaune">${R.divergentes} à corriger</span>, <span class="t-rouge">${R.introuvables} introuvable(s), ${R.doiInvalides} DOI inexistant(s)</span>` : ' (vérification en ligne désactivée)'}.</p>`;
+  if (R.problemes.length) h += `<div class="tw"><table>${R.problemes.map(x => `<tr><td class="${LIBR[x.statut]?.[1] || ''}">${LIBR[x.statut]?.[0] || e(x.statut)}</td><td>${e(x.texte)}<br><span class="note">${e(x.detail)}</span></td></tr>`).join('')}</table></div>`;
+  if (R.absentesBiblio.length) h += `<p class="t-rouge">Citées dans le texte, absentes de la bibliographie : ${R.absentesBiblio.map(e).join(', ')}</p>`;
+  if (R.jamaisCitees) h += `<p class="t-jaune">${R.jamaisCitees} référence(s) jamais citée(s) dans le texte (détail dans le rapport).</p>`;
+  return h;
+}
+document.addEventListener('click', ev => { const bt = ev.target.closest('button.copier'); if (bt) navigator.clipboard.writeText(bt.dataset.t).then(() => { bt.textContent = 'Copié'; }); });
+
+function afficher(t) {
+  $('prog').classList.add('cache');
+  if (t.etat !== 'termine') return;
+  travailAnalyse = t.id;
+  const r = t.resultat.resume, b = t.resultat.bilan, c = b.chiffres, f = t.resultat.fichiers;
+  $('resultats').classList.remove('cache');
+  const feu = { conforme: 'v', a_surveiller: 'j', incomplet: 'j', irrecevable: 'r' }[b.etat];
+  const pos = x => Math.min(100, x / (2 * c.seuilCAMES) * 100);
+  $('bilan').innerHTML = `<div class="bilan ${b.etat}">
+    <div class="titre"><span class="feu"><i class="v ${feu === 'v' ? 'on' : ''}"></i><i class="j ${feu === 'j' ? 'on' : ''}"></i><i class="r ${feu === 'r' ? 'on' : ''}"></i></span>${e(b.titre)}</div>
+    <div class="jauge z" title="Similitude"><b style="left:calc(${pos(c.similitude)}% - 2px)"></b></div>
+    <div class="graduation"><span>0 %</span><span>cible ${c.cible} %</span><span>seuil CAMES ${c.seuilCAMES} %</span><span>${2 * c.seuilCAMES} %</span></div>
+    <h3>À faire</h3><ol>${b.actions.map(a => `<li>${e(a)}</li>`).join('')}</ol>
+    <p class="note">${c.pages} pages, ${c.mots.toLocaleString('fr-FR')} mots, analysé en ${Math.round(c.duree)} s. ${e(b.rappel)}</p></div>`;
+  $('chiffres').innerHTML = `
+   <div class="c ${couleurSim(c.similitude, c.cible, c.seuilCAMES)}"><div class="v">${pct(c.similitude)}</div><div class="l">Similitude (seuil CAMES ${c.seuilCAMES} %)</div></div>
+   <div class="c ${couleurSim(c.horsCitationsBiblio, c.cible, c.seuilCAMES)}"><div class="v">${pct(c.horsCitationsBiblio)}</div><div class="l">Hors citations et bibliographie</div></div>
+   <div class="c ${c.reformulation > 0 ? 'jaune' : 'vert'}"><div class="v">${pct(c.reformulation)}</div><div class="l">Dont reformulations légères</div></div>
+   <div class="c ${couleurIA(c.ia)}"><div class="v">${pct(c.ia)}</div><div class="l">Texte avec marques d'écriture IA</div></div>
+   <div class="c ${c.residus ? 'rouge' : 'vert'}"><div class="v">${c.residus}</div><div class="l">Résidus d'outil d'IA</div></div>`;
+  $('details').innerHTML = `
+   <h3>Sources principales</h3>${b.sourcesPrincipales.length ? `<div class="tw"><table>${b.sourcesPrincipales.map(x => `<tr><td>${x.url ? `<a href="${lienSur(x.url)}" target="_blank" rel="noopener noreferrer">${e(x.titre)}</a>` : e(x.titre)}</td><td>${e(x.type)}</td><td class="n">${pct(x.pourcentage)}</td></tr>`).join('')}</table></div>` : '<p class="note t-vert">Aucune correspondance de 8 mots ou plus avec les sources consultées.</p>'}
+   ${blocRefs(b.references)}
+   ${b.sourcesPrincipales.some(x => x.apa) ? `<h3>Citations prêtes à l'emploi (APA 7)</h3><ul class="cit">${b.sourcesPrincipales.filter(x => x.apa).map(x => `<li>${e(x.apa)} <button class="copier" type="button" data-t="${e(x.apa)}">Copier</button></li>`).join('')}</ul>` : ''}
+   ${b.marquesPrincipales.length ? `<h3>Marques IA les plus fréquentes</h3><p>${b.marquesPrincipales.map(m => `${e(m.categorie)} (${m.nombre})`).join(', ')}</p>` : ''}
+   <h3>Couverture de la recherche</h3><ul class="note">${b.couverture.map(a => `<li>${e(a)}</li>`).join('')}</ul>`;
+  $('liens').innerHTML = `<a href="${avecJeton(f.rapport)}" target="_blank" rel="noopener">Ouvrir le rapport complet</a> · <a href="${avecJeton(f.conseils)}">Conseils de réécriture (.txt)</a> · <a href="${avecJeton(f.versionTravail)}">Version de travail corrigée (.txt)</a> · <a href="${avecJeton(f.json)}" target="_blank" rel="noopener">Résumé JSON</a>`;
+  $('infoReecriture').textContent = t.resultat.passagesReecriture + ' passage(s) concerné(s).';
+  $('resultats').scrollIntoView({ behavior: 'smooth' });
+}
+
+const mode = () => document.querySelector('input[name=mode]:checked').value;
+function debut(msg) { $('resultats').classList.add('cache'); $('prog').classList.remove('cache'); $('journal').textContent = msg; }
+function envoyerFichier(f) {
+  debut('Envoi de ' + f.name + '…');
+  api('/api/analyser?nom=' + encodeURIComponent(f.name) + '&web=' + ($('web').checked ? 1 : 0) + '&mode=' + mode(), { method: 'POST', body: f })
+    .then(j => suivre(j.id, afficher)).catch(x => erreur(x.message));
+}
+const depot = $('depot');
+depot.onclick = () => $('fichier').click();
+$('fichier').onchange = ev => ev.target.files[0] && envoyerFichier(ev.target.files[0]);
+depot.ondragover = ev => { ev.preventDefault(); depot.classList.add('survol'); };
+depot.ondragleave = () => depot.classList.remove('survol');
+depot.ondrop = ev => { ev.preventDefault(); depot.classList.remove('survol'); ev.dataTransfer.files[0] && envoyerFichier(ev.dataTransfer.files[0]); };
+$('btnLien').onclick = () => {
+  const lien = $('lien').value.trim(); if (!lien) return;
+  debut('Récupération du document Google Docs…');
+  api('/api/analyser-lien', { method: 'POST', body: JSON.stringify({ lien, web: $('web').checked, approfondi: mode() === 'approfondi' }) })
+    .then(j => suivre(j.id, afficher)).catch(x => erreur(x.message));
+};
+const majBouton = () => $('btnReecrire').disabled = !($('c1').checked && $('c2').checked);
+$('c1').onchange = majBouton; $('c2').onchange = majBouton;
+$('btnReecrire').onclick = () => {
+  $('btnReecrire').disabled = true;
+  api('/api/reecrire/' + travailAnalyse, { method: 'POST', body: JSON.stringify({ autorise: $('c1').checked, sansDonneesPersonnelles: $('c2').checked }) })
+    .then(j => suivre(j.id, t => {
+      majBouton();
+      if (t.etat === 'termine') $('infoReecriture').innerHTML = `<a href="${avecJeton(t.resultat.fichier)}" target="_blank" rel="noopener">Ouvrir les propositions</a>${t.resultat.erreurs ? ` <span class="t-rouge">(${t.resultat.erreurs} erreur(s) : ${e(t.resultat.premiereErreur)})</span>` : ''}`;
+    })).catch(x => { majBouton(); $('infoReecriture').textContent = x.message; });
+};
+
+async function chargerMaj() {
+  const s = await api('/api/maj');
+  $('etatMaj').innerHTML = `Dernière mise à jour : ${s.derniereMAJ ? new Date(s.derniereMAJ).toLocaleString('fr-FR') : 'jamais'}. ${(s.rapport || []).map(e).join(' ')}` +
+    (s.revisionSkillDepassee ? `<br><span class="t-rouge">Le SKILL.md prévoyait une révision en ${e(s.revisionSkill)}.</span>` : '');
+  const c = await api('/api/candidats');
+  const att = c.filter(x => x.statut === 'a_valider');
+  $('candidats').innerHTML = att.length ? `<p><span class="t-jaune">${att.length} marqueur(s) à valider.</span> Un marqueur n'est ajouté que s'il est vérifiable et documenté (nombre de références dans la source).</p>
+   <div class="tw"><table><tr><th></th><th>Terme</th><th>Section de la source</th><th>Réf.</th><th>Source</th></tr>${att.map(x => `<tr><td><input type="checkbox" class="cand" value="${e(x.id)}"></td><td>${e(x.terme)} ${x.precision ? '<span class="note">(' + e(x.precision) + ')</span>' : ''}</td><td>${e(x.section)}</td><td class="n">${e(x.references)}</td><td><a href="${lienSur(x.url)}" target="_blank" rel="noopener noreferrer">${e(x.source)}</a></td></tr>`).join('')}</table></div>
+   <div class="ligne"><button id="btnVal">Valider la sélection</button><button class="rouge" id="btnRej">Rejeter la sélection</button></div>` : '<p class="note t-vert">Aucun marqueur en attente de validation.</p>';
+  const choix = () => [...document.querySelectorAll('.cand:checked')].map(x => x.value);
+  const agir = statut => api('/api/candidats', { method: 'POST', body: JSON.stringify({ ids: choix(), statut }) }).then(chargerMaj);
+  if (att.length) { $('btnVal').onclick = () => agir('valide'); $('btnRej').onclick = () => agir('rejete'); }
+  $('veille').innerHTML = s.veille?.length ? `<table>${s.veille.map(v => `<tr><td>${e(v.date)}</td><td><a href="${lienSur(v.url)}" target="_blank" rel="noopener noreferrer">${e(v.titre)}</a></td><td>${e(v.source)}</td></tr>`).join('')}</table>` : '<p class="note">Rien pour l\'instant.</p>';
+}
+$('btnMaj').onclick = () => { $('btnMaj').disabled = true; api('/api/maj', { method: 'POST' }).then(j => suivre(j.id, () => { $('btnMaj').disabled = false; chargerMaj(); })).catch(x => { $('btnMaj').disabled = false; erreur(x.message); }); };
+chargerMaj().catch(x => $('etatMaj').textContent = x.message);
+</script></body></html>

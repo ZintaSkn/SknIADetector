@@ -1,0 +1,26 @@
+{
+  "name": "sknia-detector",
+  "version": "1.2.0",
+  "description": "SknIADetector : detecteur local de similitude et de marques d'ecriture IA (SKILL.md sknhumanizer)",
+  "main": "src/cli.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "start": "node src/cli.js serveur",
+    "analyser": "node src/cli.js analyser",
+    "maj": "node src/cli.js maj",
+    "test": "node test/essai.js",
+    "evaluer": "node evaluation/similitude.js && node evaluation/modele.js && node evaluation/ia.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0",
+    "jszip": "^3.10.2",
+    "mammoth": "^1.13.1",
+    "pdfjs-dist": "^4.10.38"
+  }
+}
