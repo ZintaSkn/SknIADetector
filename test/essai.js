@@ -116,7 +116,7 @@ async function principal() {
   verifier(fs.existsSync(f.rapport) && fs.readFileSync(f.rapport, 'utf8').includes('Plan pour passer sous'), 'Rapport HTML écrit');
   verifier(r.declaration.startsWith('Je déclare'), 'Modèle de déclaration repris du SKILL.md');
   const b = bilan(r);
-  verifier(['conforme', 'a_surveiller', 'incomplet', 'irrecevable'].includes(b.etat) && b.actions.length > 0 && b.couverture.length > 0, `Bilan : état « ${b.etat} », ${b.actions.length} action(s), couverture décrite`);
+  verifier(['conforme', 'a_surveiller', 'a_verifier', 'incomplet', 'irrecevable'].includes(b.etat) && b.actions.length > 0 && b.couverture.length > 0, `Bilan : état « ${b.etat} », ${b.actions.length} action(s), couverture décrite`);
   verifier(fs.readFileSync(f.rapport, 'utf8').includes('<h2>Bilan</h2>'), 'Bilan : affiché dans le rapport HTML');
 
   // 2 bis. Reformulation légère d'un passage du corpus (articles, accords et liaisons changés).
@@ -176,6 +176,38 @@ async function principal() {
     const v = await verifierReferences(refs);
     const st = v.references.map(x => x.statut).join(', ');
     verifier(v.references[0].statut === 'confirmee' && v.references[1].statut === 'confirmee' && v.references[2].statut === 'doi_invalide', `Références : 2 vraies confirmées, DOI inventé repéré (${st})`);
+  }
+
+  // Traduction : le corpus contient un texte anglais, le document en reprend une traduction française.
+  const { modelePresent } = await import('../src/semantique.js');
+  if (modelePresent() || !sansWeb) {
+    fs.writeFileSync(path.join(dossierCorpus, 'article-anglais.txt'), 'Rotating savings and credit associations are widespread among market women in West African cities. Each member contributes a fixed amount every week, and the whole pot goes to one member in turn. These associations allow traders to buy stock without collateral, which commercial banks usually require. However, defaults are frequent when prices rise sharply, and groups often dissolve after a bad harvest.', 'utf8');
+    const TRAD = "Les associations rotatives d'épargne et de crédit sont très répandues chez les commerçantes des villes d'Afrique de l'Ouest. Chaque membre verse une somme fixe chaque semaine et la totalité de la cagnotte revient à tour de rôle à un membre. Ces associations permettent aux commerçantes d'acheter du stock sans garantie, ce que les banques commerciales exigent généralement.";
+    fs.writeFileSync(path.join(TMP, 'traduction.txt'), HUMAIN.join('\n\n') + '\n\n' + TRAD, 'utf8');
+    const rs = await analyserDocument(path.join(TMP, 'traduction.txt'), { web: !sansWeb, journal: () => {} });
+    const trad = rs.sens.passages.filter(p => p.type === 'traduction');
+    verifier(trad.length >= 2 && trad.every(p => p.source.titre.includes('article-anglais')), `Similitude de sens : traduction d'un texte anglais du corpus retrouvée (${trad.length} phrase(s), scores ${trad.map(p => p.score.toFixed(2)).join(', ')})`);
+    verifier(rs.sens.passages.every(p => p.debut >= rs.texte.indexOf(TRAD)), 'Similitude de sens : aucune phrase originale signalée');
+    verifier(bilan(rs).etat !== 'conforme', `Similitude de sens : le bilan n'est plus « conforme » (${bilan(rs).etat})`);
+  } else console.log('     (similitude de sens non testée : modèle absent et web désactivé)');
+
+  // Ruptures de style : un chapitre rédigé par IA parmi des chapitres humains (données du banc d'essai).
+  const fh = chemin('evaluation', 'donnees', 'humains.json'), fa = chemin('evaluation', 'donnees', 'ia-a.json');
+  if (fs.existsSync(fh) && fs.existsSync(fa)) {
+    const { rupturesStyle } = await import('../src/ruptures.js');
+    const H = JSON.parse(fs.readFileSync(fh, 'utf8')).filter(x => x.discipline.startsWith('shs')), A = JSON.parse(fs.readFileSync(fa, 'utf8'));
+    const chap = [H.slice(0, 5), H.slice(5, 10), A.slice(0, 5), H.slice(10, 15), H.slice(15, 20)];
+    const texteR = chap.map((c, i) => `Chapitre ${i + 1}\n` + c.map(x => x.texte).join('\n')).join('\n');
+    const ru = rupturesStyle(texteR);
+    verifier(ru.methode === 'chapitres' && ru.parties.length === 5 && ru.parties[2].ruptureIA && ru.parties.filter(p => p.rupture).length === 1, `Ruptures : chapitre 3 (IA) seul signalé (indices ${ru.parties.map(p => p.indiceIA.toFixed(2)).join(', ')})`);
+  } else console.log('     (ruptures de style non testées : données du banc d\'essai absentes)');
+
+  // theses.fr : une phrase copiée d'un résumé de thèse est retrouvée.
+  if (!sansWeb) {
+    const { CHERCHEURS, expressionCentrale } = await import('../src/similarite.js');
+    const PH = "Façonné pour servir le seul objectif d’ouverture des marchés du Sud aux excédents agricoles du Nord, l’Accord Agricole du GATT et de l’OMC les met en concurrence avec des producteurs hautement productifs.";
+    const res = await CHERCHEURS.theses.f([expressionCentrale(PH)], config().web.userAgent);
+    verifier(res.some(x => x.id === 'theses:2008MON10021'), 'theses.fr : résumé de thèse retrouvé à partir d\'une phrase copiée');
   }
 
   fs.rmSync(dossierCorpus, { recursive: true, force: true });

@@ -5,7 +5,7 @@ import { decouperNom } from './citations.js';
 // - reformulation légère : k-grammes de mots pleins tronqués (mots-outils retirés, flexions effacées),
 //   ce qui retrouve une phrase copiée dont on a changé les articles, les accords, la ponctuation
 //   ou quelques mots de liaison.
-// Sources : corpus local, Wikipédia (fr, en), OpenAlex, HAL.
+// Sources : corpus local, Wikipédia (fr, en), OpenAlex, HAL, theses.fr, CORE (texte intégral, avec clé).
 import fs from 'node:fs';
 import path from 'node:path';
 import { mots, hacher, phrases, compterMots, dansZones, normaliserMot } from './texte.js';
@@ -113,9 +113,9 @@ class Abandon extends Error {}
 
 // Requête JSON. Sur 429, attend le délai demandé (au plus 20 s) puis réessaie deux fois.
 // Un quota épuisé pour la journée lève Abandon : la source est alors retirée pour cette analyse.
-async function json(url, ua) {
+async function json(url, ua, entetes = {}) {
   for (let essai = 0; ; essai++) {
-    const rep = await fetch(url, { headers: { 'User-Agent': ua, 'Accept': 'application/json' }, signal: AbortSignal.timeout(15000) });
+    const rep = await fetch(url, { headers: { 'User-Agent': ua, 'Accept': 'application/json', ...entetes }, signal: AbortSignal.timeout(15000) });
     const corps = await rep.text();
     let donnees = null;
     try { donnees = JSON.parse(corps); } catch { /* message de quota en texte brut, par exemple */ }
@@ -166,7 +166,7 @@ async function wikipedia(langue, lot, ua) {
   return res;
 }
 
-const CHERCHEURS = {
+export const CHERCHEURS = {
   'wikipedia-fr': { lot: 4, paralleles: 1, f: (lot, ua) => wikipedia('fr', lot, ua) },
   'wikipedia-en': { lot: 4, paralleles: 1, f: (lot, ua) => wikipedia('en', lot, ua) },
   openalex: {
@@ -182,6 +182,8 @@ const CHERCHEURS = {
       });
     }
   },
+  theses: { lot: 4, paralleles: 2, f: (lot, ua) => theses(lot, ua) },
+  core: { lot: 4, paralleles: 1, cle: 'coreCle', f: (lot, ua, cfg) => core(lot, ua, cfg) },
   hal: {
     lot: 6, paralleles: 3,
     async f(lot, ua) {
@@ -195,6 +197,34 @@ const CHERCHEURS = {
   }
 };
 
+// theses.fr : recherche dans les notices de thèses françaises soutenues, puis lecture des résumés (fr, en).
+const cacheTheses = new Map();
+async function theses(lot, ua) {
+  const d = await json(`https://theses.fr/api/v1/theses/recherche/?q=${encodeURIComponent(enOR(lot))}&nombre=${2 * lot.length}`, ua);
+  const res = [];
+  for (const t of d.theses || []) {
+    if (!cacheTheses.has(t.id)) cacheTheses.set(t.id, await json(`https://theses.fr/api/v1/theses/these/${encodeURIComponent(t.id)}`, ua).catch(() => null));
+    const f = cacheTheses.get(t.id);
+    const resumes = [f?.resumes?.fr, f?.resumes?.en].filter(Boolean);
+    if (!resumes.length) continue;
+    const annee = Number((t.dateSoutenance || '').slice(-4)) || null;
+    res.push({ id: 'theses:' + t.id, titre: `${t.titrePrincipal} (thèse, ${annee || 's.d.'})`, url: `https://theses.fr/${t.id}`, type: 'Résumé de thèse (theses.fr)',
+      texte: [f.titres?.fr, f.titres?.en, ...resumes].filter(Boolean).join('. '),
+      meta: { type: 'these', titre: t.titrePrincipal, annee, url: `https://theses.fr/${t.id}`, editeur: t.etabSoutenanceN || '', auteurs: (t.auteurs || []).map(a => ({ nom: a.nom, prenom: a.prenom })) } });
+  }
+  return res;
+}
+
+// CORE : agrégateur de dépôts en libre accès (HAL, OpenEdition, dépôts universitaires du monde entier)
+// qui fournit le TEXTE INTÉGRAL. Clé gratuite obligatoire (core.ac.uk/services/api).
+async function core(lot, ua, cfg) {
+  const d = await json(`https://api.core.ac.uk/v3/search/works?q=${encodeURIComponent(enOR(lot))}&limit=${2 * lot.length}`, ua, { Authorization: `Bearer ${cfg.coreCle}` });
+  return (d.results || []).filter(r => r.fullText || r.abstract).map(r => ({
+    id: 'core:' + r.id, titre: `${r.title} (${r.yearPublished || 's.d.'})`, url: r.doi ? `https://doi.org/${r.doi}` : (r.downloadUrl || `https://core.ac.uk/works/${r.id}`),
+    type: r.fullText ? 'Texte intégral (CORE)' : 'Résumé (CORE)', texte: (r.title || '') + '. ' + (r.fullText || r.abstract).slice(0, 400000),
+    meta: { titre: r.title, annee: r.yearPublished, doi: r.doi || '', url: r.doi ? `https://doi.org/${r.doi}` : r.downloadUrl, revue: r.journals?.[0]?.title || r.publisher || '', auteurs: (r.authors || []).map(a => decouperNom(a.name)).filter(Boolean) }
+  }));
+}
 // Phrases candidates : toute la prose, hors citations, bibliographie et phrases à référence.
 export function phrasesCandidates(texte, finProse, zonesCitations) {
   return phrases(texte.slice(0, finProse)).filter(p => {
@@ -225,7 +255,9 @@ export async function sourcesWeb(texte, finProse, zonesCitations, { journal = ()
   let requetes = 0;
 
   journal(`Recherche web : ${expressions.length} phrases à tester sur ${cand.length} candidates, ${cfg.sources.length} sources, ${Math.round(duree / 1000)} s au plus`);
-  await Promise.all(cfg.sources.filter(n => CHERCHEURS[n]).map(async nom => {
+  const inactives = [];
+  for (const nom of cfg.sources) if (CHERCHEURS[nom]?.cle && !cfg[CHERCHEURS[nom].cle]) inactives.push(`${nom} : non consulté, clé gratuite absente (config.json, web.${CHERCHEURS[nom].cle})`);
+  await Promise.all(cfg.sources.filter(n => CHERCHEURS[n] && !(CHERCHEURS[n].cle && !cfg[CHERCHEURS[n].cle])).map(async nom => {
     const ch = CHERCHEURS[nom];
     const lot = cfg.lots?.[nom] ?? ch.lot;
     const lots = [];
@@ -257,7 +289,7 @@ export async function sourcesWeb(texte, finProse, zonesCitations, { journal = ()
   }));
   const testeesMin = Math.min(...Object.values(bilanSources).map(b => b.testees), expressions.length);
   return {
-    sources: [...sources.values()], requetes, erreurs, parSource: bilanSources,
+    sources: [...sources.values()], requetes, erreurs, inactives, parSource: bilanSources,
     phrasesCandidates: cand.length, phrasesTestees: expressions.length, phrasesTesteesToutesSources: testeesMin
   };
 }

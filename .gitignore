@@ -4,6 +4,10 @@ rapports/*
 corpus/*
 !corpus/.garder
 test/tmp/
+modeles/
+data/modeles/
 data/etat-maj.json
 data/index-corpus.json
+data/index-semantique.json
 evaluation/donnees/humains.json
+evaluation/donnees/theses-bilingues.json

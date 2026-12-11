@@ -1,0 +1,21 @@
+{
+ "documents": 200,
+ "chapitresParDocument": 6,
+ "resumesParChapitre": 5,
+ "decoupageRate": 0,
+ "chapitresHumains": 1100,
+ "chapitresIA": 100,
+ "fausseAlerteParChapitreHumain": 0.016363636363636365,
+ "detectionChapitreIA": 0.88,
+ "detail": {
+  "indiceIA": {
+   "fausseAlerte": 0.0027272727272727275,
+   "detection": 0.88
+  },
+  "style": {
+   "fausseAlerte": 0.013636363636363636,
+   "detection": 0
+  }
+ },
+ "date": "2026-12-11"
+}

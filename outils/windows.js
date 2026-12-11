@@ -24,6 +24,17 @@ for (const [nom, f] of Object.entries(zip.files)) {
   else { fs.mkdirSync(path.dirname(cible), { recursive: true }); fs.writeFileSync(cible, await f.async('nodebuffer')); }
 }
 fs.cpSync(path.join(RACINE, 'node_modules'), path.join(app, 'node_modules'), { recursive: true });
+// Moteur ONNX : seul le binaire Windows de cette architecture est utile ; onnxruntime-web ne sert qu'au navigateur.
+const bin = path.join(app, 'node_modules', 'onnxruntime-node', 'bin');
+for (const d of fs.readdirSync(bin)) for (const plateforme of fs.readdirSync(path.join(bin, d))) {
+  if (plateforme !== 'win32') fs.rmSync(path.join(bin, d, plateforme), { recursive: true, force: true });
+  else for (const arch of fs.readdirSync(path.join(bin, d, plateforme))) if (arch !== process.arch) fs.rmSync(path.join(bin, d, plateforme, arch), { recursive: true, force: true });
+}
+fs.rmSync(path.join(app, 'node_modules', 'onnxruntime-web'), { recursive: true, force: true });
+// Modèle multilingue embarqué (118 Mo) : l'analyse des traductions marche hors ligne dès le premier lancement.
+const { dossierModeles, modelePresent, MODELE } = await import('../src/semantique.js');
+if (!modelePresent()) { console.error('Modèle absent : lancez d\'abord node src/cli.js modele'); process.exit(1); }
+fs.cpSync(path.join(dossierModeles(), MODELE), path.join(app, 'modeles', MODELE), { recursive: true, filter: s => !s.endsWith('.partiel') });
 fs.mkdirSync(path.join(app, 'node'));
 fs.copyFileSync(process.execPath, path.join(app, 'node', 'node.exe'));
 

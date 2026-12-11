@@ -44,9 +44,33 @@ function blocReferences(R) {
   return h;
 }
 
+function blocSens(S, texte) {
+  if (!S) return '';
+  if (!S.actif) return `<p class="note">Non calculée${S.erreur ? ` : ${e(S.erreur)}` : ''}.</p>`;
+  let h = `<p>${S.phrasesComparees} phrase(s) du document comparées par leur sens à ${S.phrasesSources} phrases de sources (web, pages Wikipédia en anglais, corpus local). Une phrase n'est retenue que si une phrase voisine correspond à la même source.</p>`;
+  if (!S.passages.length) h += '<p class="ok">Aucune phrase traduite ou paraphrasée de près retrouvée.</p>';
+  else {
+    h += `<p><b>${pct(S.taux)}</b> du texte (dont traductions ${pct(S.tauxTraduction)}).</p>`;
+    h += `<div class="tw"><table><tr><th>Phrase du document</th><th>Phrase de la source</th><th>Type</th><th>Score</th></tr>${S.passages.slice(0, 150).map(p => `<tr><td>${e(texte.slice(p.debut, p.fin).slice(0, 300))}</td><td>${e(p.phraseSource.slice(0, 300))}<br><span class="note">${p.source?.url ? `<a href="${e(p.source.url)}" target="_blank" rel="noopener">${e(p.source.titre)}</a>` : e(p.source?.titre || '')}</span></td><td>${p.type}</td><td class="n">${p.score.toFixed(2).replace('.', ',')}</td></tr>`).join('')}</table></div>`;
+  }
+  if (S.rapprochementsIsoles?.length) h += `<p class="note">${S.rapprochementsIsoles.length} rapprochement(s) isolé(s), sans phrase voisine de la même source, non comptés : souvent une idée banale ou une coïncidence.</p>`;
+  h += '<p class="note">Mesure sur 142 thèses de theses.fr (résumés français et anglais) : 66 % des phrases traduites retrouvées, 0,15 % de fausses alertes. Les paraphrases profondes n\'ont pas pu être mesurées faute de données de référence.</p>';
+  return h;
+}
+
+function blocRuptures(R) {
+  if (!R) return '';
+  if (!R.applicable) return `<p class="note">Non recherchées : ${e(R.raison || '')}.</p>`;
+  const lib = { chapitres: 'chapitres', sections: 'grandes sections', blocs: 'blocs réguliers d\'environ 1 500 mots (aucun titre de chapitre reconnu)' };
+  return `<p>${R.parties.length} parties comparées (${lib[R.methode] || R.methode}). Indice IA médian du document : ${R.indiceIAMedian === null ? 'n.d.' : R.indiceIAMedian.toFixed(2).replace('.', ',')}.</p>
+<div class="tw"><table><tr><th>Partie</th><th>Mots</th><th>Indice IA</th><th>Écart de style</th><th>Constat</th></tr>${R.parties.map(p => `<tr><td>${e(p.titre)}</td><td class="n">${p.mots}</td><td class="n ${p.ruptureIA ? 'ko' : ''}">${p.indiceIA === null ? 'n.d.' : p.indiceIA.toFixed(2).replace('.', ',')}</td><td class="n ${p.ruptureStyle ? 'jaune' : ''}">${p.distance.toFixed(1).replace('.', ',')}</td><td>${p.ruptureIA ? '<span class="ko">indice IA nettement plus élevé que le reste</span>' : p.ruptureStyle ? `<span class="jaune">style différent : ${e(p.ecarts.map(x => x.libelle).join(', '))}</span>` : (p.ecarts.length ? `<span class="note">${e(p.ecarts.map(x => x.libelle).join(', '))}</span>` : '')}</td></tr>`).join('')}</table></div>
+<p class="note">Mesure sur 200 documents fabriqués à partir de résumés HAL : 88 % des chapitres écrits par IA repérés, 1,6 % de chapitres humains signalés (0,3 % par l'indice IA, le reste par l'écart de style). Une partie atypique peut aussi être une annexe, un entretien retranscrit ou un texte d'un autre auteur : c'est une invitation à relire, pas une preuve.</p>`;
+}
+
 export function genererRapport(r, b = null) {
   const { document: d, similarite: s, ia, plan, verdictCAMES: v } = r;
   const annotations = [
+    ...(r.sens?.passages || []).map(p => ({ debut: p.debut, fin: p.fin, cls: 'sens', titre: `${p.type === 'traduction' ? 'Traduction probable' : 'Paraphrase proche'} (score ${p.score.toFixed(2)}) : ${p.source?.titre || ''}` })),
     ...s.passages.map(p => ({ debut: p.debut, fin: p.fin, cls: p.citation ? 'sim-cit' : p.bibliographie ? 'sim-bib' : 'sim', titre: `${p.mots} mots ${p.reformulation ? 'proches (reformulation légère)' : 'identiques'} : ${s.sourcesInfos[p.source]?.titre}` })),
     ...ia.marques.map(m => ({ debut: m.debut, fin: m.fin, cls: m.categorie === 'residu' ? 'ia-residu' : 'ia', titre: `Marque IA : ${m.nom} (${m.categorie})` }))
   ];
@@ -77,7 +101,7 @@ main{max-width:1050px;margin:0 auto;padding:24px 16px 64px}h1{font-size:1.5rem;m
 .ok{color:var(--ok)}.ko{color:var(--ko)}td.jaune,p.jaune{color:var(--jaune)}.verdict{margin-top:14px;padding:12px 14px;border-radius:10px;border:1px solid var(--ligne);background:var(--surface)}
 table{width:100%;border-collapse:collapse;background:var(--surface);font-size:.9rem}th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--ligne);vertical-align:top}th{color:var(--doux);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tw{overflow-x:auto}.texte,.extrait{background:var(--surface);border:1px solid var(--ligne);border-radius:10px;padding:16px;font-family:Georgia,serif;line-height:1.7}.extrait{margin:8px 0;padding:10px 14px}
-mark{color:inherit;border-radius:2px}mark.sim{background:var(--sim)}mark.sim-cit{background:var(--simcit)}mark.sim-bib{background:var(--simbib)}mark.ia{background:var(--ia)}mark.ia-residu{background:var(--residu)}mark.sim.ia{background:linear-gradient(var(--sim),var(--ia))}
+mark{color:inherit;border-radius:2px}mark.sim{background:var(--sim)}mark.sim-cit{background:var(--simcit)}mark.sim-bib{background:var(--simbib)}mark.ia{background:var(--ia)}mark.ia-residu{background:var(--residu)}mark.sens{background:transparent;border-bottom:3px solid var(--ko)}mark.sim.ia{background:linear-gradient(var(--sim),var(--ia))}
 .legende span{display:inline-block;margin-right:14px;font-size:.85rem}.legende i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .note{color:var(--doux);font-size:.9rem}ul.lim li{margin:4px 0}pre{white-space:pre-wrap;background:var(--surface);border:1px solid var(--ligne);border-radius:10px;padding:12px;font-size:.9rem}
 a{color:var(--acc)}
@@ -94,7 +118,7 @@ a{color:var(--acc)}
 <div class="verdict ${v.conforme ? 'ok' : 'ko'}">${e(v.texte)}</div>
 ${b ? `<h2>Bilan</h2><div class="bilan ${b.etat}">
 <p class="${b.etat === 'irrecevable' ? 'ko' : b.etat === 'conforme' ? 'ok' : ''}"><b>${e(b.titre)}</b></p>
-<p>Dont reformulations légères d'une source : ${pct(b.chiffres.reformulation)}.</p>
+<p>Dont reformulations légères d'une source : ${pct(b.chiffres.reformulation)}. Similitude de sens (traductions, paraphrases), comptée à part : ${pct(b.chiffres.sens)}. Parties au style atypique : ${b.chiffres.partiesAtypiques}.</p>
 <h3>À faire</h3><ol>${b.actions.map(a => `<li>${e(a)}</li>`).join('')}</ol>
 <h3>Couverture de la recherche</h3><ul>${b.couverture.map(a => `<li>${e(a)}</li>`).join('')}</ul>
 <p class="note">${e(b.rappel)}</p></div>` : ''}
@@ -103,6 +127,12 @@ ${b ? `<h2>Bilan</h2><div class="bilan ${b.etat}">
 ${s.sources.length ? `<div class="tw"><table><tr><th>Source</th><th>Type</th><th>Mots</th><th>Part</th></tr>${s.sources.slice(0, 40).map(x => `<tr><td>${x.url ? `<a href="${e(x.url)}" target="_blank" rel="noopener">${e(x.titre)}</a>` : e(x.titre)}</td><td>${e(x.type)}</td><td class="n">${x.mots}</td><td class="n">${pct(x.pourcentage)}</td></tr>`).join('')}</table></div>` : '<p>Aucune correspondance de 8 mots ou plus avec les sources consultées.</p>'}
 
 ${s.sources.some(x => x.apa) ? `<h3>Citations prêtes à l'emploi</h3><p class="note">À vérifier avant usage ; complétez les pages citées.</p><div class="tw"><table><tr><th>Source</th><th>APA 7</th><th>ISO 690</th></tr>${s.sources.filter(x => x.apa).slice(0, 20).map(x => `<tr><td>${e(x.titre)}</td><td>${e(x.apa)}</td><td>${e(x.iso690)}</td></tr>`).join('')}</table></div>` : ''}
+
+<h2>Traductions et paraphrases (similitude de sens)</h2>
+${blocSens(r.sens, r.texte)}
+
+<h2>Ruptures de style entre les parties</h2>
+${blocRuptures(r.ruptures)}
 
 <h2>Références bibliographiques</h2>
 ${blocReferences(r.references)}
@@ -122,7 +152,7 @@ ${segmentsForts.length ? `<h3>Segments les plus marqués</h3>${segmentsForts.map
 ${r.corrections.journal.length ? `<ul>${r.corrections.journal.map(l => `<li>${e(l)}</li>`).join('')}</ul>` : '<p>Aucune.</p>'}
 
 <h2>Texte annoté</h2>
-<div class="legende"><span><i style="background:var(--sim)"></i>similitude</span><span><i style="background:var(--simcit)"></i>similitude dans une citation</span><span><i style="background:var(--simbib)"></i>bibliographie</span><span><i style="background:var(--ia)"></i>marque IA</span><span><i style="background:var(--residu)"></i>résidu d'outil</span></div>
+<div class="legende"><span><i style="background:var(--sim)"></i>similitude</span><span><i style="background:var(--simcit)"></i>similitude dans une citation</span><span><i style="background:var(--simbib)"></i>bibliographie</span><span><i style="background:var(--ia)"></i>marque IA</span><span><i style="background:var(--residu)"></i>résidu d'outil</span><span><i style="border-bottom:3px solid var(--ko)"></i>traduction ou paraphrase</span></div>
 ${corps}
 
 <h2>Intégrité et déclaration</h2>
@@ -131,9 +161,9 @@ ${corps}
 
 <h2>Limites de cette analyse</h2>
 <ul class="lim">
-<li>La similitude n'est mesurée que sur les sources consultées : corpus local, Wikipédia (fr, en), résumés OpenAlex et HAL. Les bases privées de Turnitin ou Compilatio, les mémoires non mis en ligne et le texte intégral des articles payants ne sont pas couverts. Un taux bas ici ne garantit pas un taux bas sur la plateforme exigée par le CAMES.</li>
+<li>La similitude n'est mesurée que sur les sources consultées : corpus local, Wikipédia (fr, en), résumés OpenAlex et HAL, résumés de thèses de theses.fr, et texte intégral CORE si une clé est configurée. Les bases privées de Turnitin ou Compilatio, les mémoires non mis en ligne et le texte intégral des articles payants ne sont pas couverts. Un taux bas ici ne garantit pas un taux bas sur la plateforme exigée par le CAMES.</li>
 <li>La recherche web porte sur ${s.phrasesTesteesWeb || 0} des ${s.phrasesCandidatesWeb || 0} phrases de prose, réparties dans tout le document (mode ${e(s.mode || 'standard')}). Le corpus local, lui, est comparé en entier.</li>
-<li>Les reformulations légères (mots de liaison, accords, ponctuation changés) sont retrouvées ; une paraphrase profonde ou une traduction ne l'est pas.</li>
+<li>Les reformulations légères sont comptées dans le taux de similitude. Les traductions et paraphrases profondes sont repérées par le sens, mais seulement face aux sources déjà trouvées, aux pages Wikipédia anglaises correspondantes et au corpus local ; elles ne sont pas ajoutées au taux du CAMES et sont signalées à part.</li>
 <li>Le seuil de ${v.seuil} % vient du Guide d'évaluation des enseignants-chercheurs et chercheurs (GEE-CC) 2024-2028 du CAMES : dossier irrecevable si une production présente un taux de plagiat ou de similitude égal ou supérieur à 20 %. Le CAMES ne fixe pas de seuil pour le texte généré par IA.</li>
 <li>Les marques d'IA sont des indices. Un texte humain soigné peut en contenir ; un texte généré puis retouché peut en être exempt. Aucun score de détecteur ne constitue une preuve.</li>
 </ul>

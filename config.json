@@ -28,11 +28,14 @@
       "wikipedia-fr",
       "wikipedia-en",
       "openalex",
-      "hal"
+      "hal",
+      "theses",
+      "core"
     ],
     "openalexCle": "",
-    "note": "OpenAlex exige depuis 2026 une cle gratuite (openalex.org) quand le budget partage de l'adresse IP est epuise. Sans cle, la source est retiree de l'analyse et le bilan le signale.",
-    "userAgent": "SknIADetector/1.0 (outil local d'analyse de documents)"
+    "note": "OpenAlex exige depuis 2026 une cle gratuite (openalex.org) quand le budget partage de l'adresse IP est epuise. Sans cle, la source est retiree de l'analyse et le bilan le signale. CORE (texte integral de depots en libre acces) exige une cle gratuite (core.ac.uk/services/api) : sans cle, la source n'est pas consultee et le rapport l'indique.",
+    "userAgent": "SknIADetector/1.0 (outil local d'analyse de documents)",
+    "coreCle": ""
   },
   "securite": {
     "televersementMaxMo": 300
@@ -93,5 +96,25 @@
     "max": 400,
     "paralleles": 3,
     "note": "Vérification des références dans Crossref, HAL, OpenLibrary et doi.org (seulement si la recherche web est cochée)."
+  },
+  "ruptures": {
+    "actif": true,
+    "seuil": 4.5,
+    "indiceIAMin": 0.5,
+    "ecartIndiceIA": 0.25,
+    "motsMin": 400,
+    "tailleBloc": 1500,
+    "note": "Ruptures entre chapitres. Indice IA d'une partie >= indiceIAMin et superieur d'au moins ecartIndiceIA a la mediane du document : 88 % des chapitres IA reperes, 0,3 % de fausses alertes (evaluation/resultats-ruptures.json). Ecart de style >= seuil : information seulement (1,4 % de fausses alertes)."
+  },
+  "semantique": {
+    "actif": true,
+    "seuilTraduction": 0.8,
+    "seuilParaphrase": 0.85,
+    "phrasesDocument": 2500,
+    "phrasesDocumentApprofondi": 8000,
+    "phrasesSourcesMax": 30000,
+    "corpus": true,
+    "dossierModeles": "",
+    "note": "Similitude de sens par le modele multilingue local paraphrase-multilingual-MiniLM-L12-v2 (118 Mo, telecharge une fois dans ~/.sknia/modeles). Une phrase compte si une phrase voisine correspond a la meme source. Mesure (evaluation/resultats-semantique.json) : 66 % des phrases traduites retrouvees, 0,15 % de fausses alertes."
   }
 }

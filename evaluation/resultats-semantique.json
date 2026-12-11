@@ -1,0 +1,68 @@
+{
+ "theses": 142,
+ "phrasesFr": 1354,
+ "phrasesEn": 1370,
+ "secondes": 50.195,
+ "parSeuil": {
+  "0.75": {
+   "traductionRetrouvee": 0.7680945347119645,
+   "fausseAlerteTraduction": 0.013293943870014771,
+   "fausseAlerteParaphrase": 0.05391432791728213,
+   "avecRegleVoisines": {
+    "traductionRetrouvee": 0.7548005908419497,
+    "fausseAlerteTraduction": 0.004431314623338257,
+    "fausseAlerteParaphrase": 0.01624815361890694
+   }
+  },
+  "0.8": {
+   "traductionRetrouvee": 0.6794682422451994,
+   "fausseAlerteTraduction": 0.0022156573116691287,
+   "fausseAlerteParaphrase": 0.019940915805022157,
+   "avecRegleVoisines": {
+    "traductionRetrouvee": 0.6654357459379616,
+    "fausseAlerteTraduction": 0.0014771048744460858,
+    "fausseAlerteParaphrase": 0.0014771048744460858
+   }
+  },
+  "0.85": {
+   "traductionRetrouvee": 0.5265878877400295,
+   "fausseAlerteTraduction": 0,
+   "fausseAlerteParaphrase": 0.004431314623338257,
+   "avecRegleVoisines": {
+    "traductionRetrouvee": 0.5036927621861153,
+    "fausseAlerteTraduction": 0,
+    "fausseAlerteParaphrase": 0
+   }
+  },
+  "0.88": {
+   "traductionRetrouvee": 0.4121122599704579,
+   "fausseAlerteTraduction": 0,
+   "fausseAlerteParaphrase": 0.0014771048744460858,
+   "avecRegleVoisines": {
+    "traductionRetrouvee": 0.38183161004431315,
+    "fausseAlerteTraduction": 0,
+    "fausseAlerteParaphrase": 0
+   }
+  },
+  "0.9": {
+   "traductionRetrouvee": 0.31831610044313147,
+   "fausseAlerteTraduction": 0,
+   "fausseAlerteParaphrase": 0.0014771048744460858,
+   "avecRegleVoisines": {
+    "traductionRetrouvee": 0.2799113737075332,
+    "fausseAlerteTraduction": 0,
+    "fausseAlerteParaphrase": 0
+   }
+  },
+  "0.92": {
+   "traductionRetrouvee": 0.21787296898079764,
+   "fausseAlerteTraduction": 0,
+   "fausseAlerteParaphrase": 0,
+   "avecRegleVoisines": {
+    "traductionRetrouvee": 0.16691285081240767,
+    "fausseAlerteTraduction": 0,
+    "fausseAlerteParaphrase": 0
+   }
+  }
+ }
+}

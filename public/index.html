@@ -26,7 +26,7 @@ button.rouge{border-color:var(--rouge);color:var(--rouge);background:transparent
 .c.vert{border-left-color:var(--vert)}.c.jaune{border-left-color:var(--jaune)}.c.rouge{border-left-color:var(--rouge)}
 .vert .v,.t-vert{color:var(--vert)}.rouge .v,.t-rouge{color:var(--rouge)}.jaune .v,.t-jaune{color:var(--jaune-t)}
 .bilan{border-radius:12px;padding:14px 16px;margin:14px 0;border:1px solid}
-.bilan.conforme{background:var(--vert-c);border-color:var(--vert)}.bilan.incomplet,.bilan.a_surveiller{background:var(--jaune-c);border-color:var(--jaune)}.bilan.irrecevable{background:var(--rouge-c);border-color:var(--rouge)}
+.bilan.conforme{background:var(--vert-c);border-color:var(--vert)}.bilan.incomplet,.bilan.a_surveiller,.bilan.a_verifier{background:var(--jaune-c);border-color:var(--jaune)}.bilan.irrecevable{background:var(--rouge-c);border-color:var(--rouge)}
 .bilan .titre{font-weight:650;font-size:1.05rem}
 .feu{display:inline-flex;gap:4px;vertical-align:-2px;margin-right:8px}.feu i{width:12px;height:12px;border-radius:50%;background:var(--ligne)}
 .feu i.on.v{background:var(--vert)}.feu i.on.j{background:var(--jaune)}.feu i.on.r{background:var(--rouge)}
@@ -124,7 +124,7 @@ function afficher(t) {
   travailAnalyse = t.id;
   const r = t.resultat.resume, b = t.resultat.bilan, c = b.chiffres, f = t.resultat.fichiers;
   $('resultats').classList.remove('cache');
-  const feu = { conforme: 'v', a_surveiller: 'j', incomplet: 'j', irrecevable: 'r' }[b.etat];
+  const feu = { conforme: 'v', a_surveiller: 'j', a_verifier: 'j', incomplet: 'j', irrecevable: 'r' }[b.etat];
   const pos = x => Math.min(100, x / (2 * c.seuilCAMES) * 100);
   $('bilan').innerHTML = `<div class="bilan ${b.etat}">
     <div class="titre"><span class="feu"><i class="v ${feu === 'v' ? 'on' : ''}"></i><i class="j ${feu === 'j' ? 'on' : ''}"></i><i class="r ${feu === 'r' ? 'on' : ''}"></i></span>${e(b.titre)}</div>
@@ -137,9 +137,13 @@ function afficher(t) {
    <div class="c ${couleurSim(c.horsCitationsBiblio, c.cible, c.seuilCAMES)}"><div class="v">${pct(c.horsCitationsBiblio)}</div><div class="l">Hors citations et bibliographie</div></div>
    <div class="c ${c.reformulation > 0 ? 'jaune' : 'vert'}"><div class="v">${pct(c.reformulation)}</div><div class="l">Dont reformulations légères</div></div>
    <div class="c ${couleurIA(c.ia)}"><div class="v">${pct(c.ia)}</div><div class="l">Texte avec marques d'écriture IA</div></div>
-   <div class="c ${c.residus ? 'rouge' : 'vert'}"><div class="v">${c.residus}</div><div class="l">Résidus d'outil d'IA</div></div>`;
+   <div class="c ${c.residus ? 'rouge' : 'vert'}"><div class="v">${c.residus}</div><div class="l">Résidus d'outil d'IA</div></div>
+   <div class="c ${c.phrasesSens ? (c.traduction > 0 ? 'rouge' : 'jaune') : 'vert'}"><div class="v">${pct(c.sens || 0)}</div><div class="l">Traductions et paraphrases (${c.phrasesSens || 0} phrase(s), compté à part)</div></div>
+   <div class="c ${c.partiesAtypiques ? 'jaune' : 'vert'}"><div class="v">${c.partiesAtypiques || 0}</div><div class="l">Partie(s) au style atypique</div></div>`;
   $('details').innerHTML = `
    <h3>Sources principales</h3>${b.sourcesPrincipales.length ? `<div class="tw"><table>${b.sourcesPrincipales.map(x => `<tr><td>${x.url ? `<a href="${lienSur(x.url)}" target="_blank" rel="noopener noreferrer">${e(x.titre)}</a>` : e(x.titre)}</td><td>${e(x.type)}</td><td class="n">${pct(x.pourcentage)}</td></tr>`).join('')}</table></div>` : '<p class="note t-vert">Aucune correspondance de 8 mots ou plus avec les sources consultées.</p>'}
+   ${b.sourcesSens?.length ? `<h3>Sources des traductions et paraphrases</h3><div class="tw"><table>${b.sourcesSens.map(x => `<tr><td>${x.url ? `<a href="${lienSur(x.url)}" target="_blank" rel="noopener noreferrer">${e(x.titre)}</a>` : e(x.titre)}</td><td class="n t-rouge">${x.traductions} traduite(s)</td><td class="n t-jaune">${x.paraphrases} paraphrasée(s)</td></tr>`).join('')}</table></div>` : ''}
+   ${b.parties?.length ? `<h3>Style des parties</h3><div class="tw"><table>${b.parties.map(p => `<tr><td>${e(p.titre)}</td><td class="n">${p.mots} mots</td><td class="n ${p.ruptureIA ? 't-rouge' : ''}">indice IA ${p.indiceIA === null ? 'n.d.' : p.indiceIA.toFixed(2).replace('.', ',')}</td><td class="${p.ruptureIA ? 't-rouge' : p.ruptureStyle ? 't-jaune' : 't-vert'}">${p.ruptureIA ? 'nettement plus marquée IA que le reste' : p.ruptureStyle ? 'style différent : ' + e(p.ecarts.join(', ')) : 'cohérente'}</td></tr>`).join('')}</table></div>` : ''}
    ${blocRefs(b.references)}
    ${b.sourcesPrincipales.some(x => x.apa) ? `<h3>Citations prêtes à l'emploi (APA 7)</h3><ul class="cit">${b.sourcesPrincipales.filter(x => x.apa).map(x => `<li>${e(x.apa)} <button class="copier" type="button" data-t="${e(x.apa)}">Copier</button></li>`).join('')}</ul>` : ''}
    ${b.marquesPrincipales.length ? `<h3>Marques IA les plus fréquentes</h3><p>${b.marquesPrincipales.map(m => `${e(m.categorie)} (${m.nombre})`).join(', ')}</p>` : ''}

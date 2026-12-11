@@ -108,7 +108,24 @@ Un document placé dans `corpus/` et analysé ensuite se retrouve à 100 % de si
 npm test
 ```
 
-Fabrique des documents Word, PDF et LaTeX d'essai (copie d'un mémoire du corpus, copie de Wikipédia, citation, passage à marques, texte de 1 439 pages, PDF de 1 501 pages) et vérifie 34 résultats attendus (dont reformulation légère, absence de faux positif, bilan, inclusion LaTeX hors projet, extraction et vérification des références, formats APA et ISO 690). Ajoutez `-- --sans-web` pour sauter la recherche en ligne.
+Fabrique des documents Word, PDF et LaTeX d'essai (copie d'un mémoire du corpus, copie de Wikipédia, citation, passage à marques, texte de 1 439 pages, PDF de 1 501 pages) et vérifie 38 résultats attendus avec la recherche web, 37 sans (dont reformulation légère, absence de faux positif, bilan, inclusion LaTeX hors projet, extraction et vérification des références, formats APA et ISO 690, traduction d'un texte anglais, chapitre écrit par IA, résumé de thèse de theses.fr). Ajoutez `-- --sans-web` pour sauter la recherche en ligne.
+
+## Traductions et paraphrases
+
+Un modèle multilingue local (paraphrase-multilingual-MiniLM-L12-v2, 118 Mo) compare les phrases par leur sens, quelle que soit leur langue. Il repère une phrase traduite de l'anglais ou paraphrasée en profondeur, que les empreintes ne voient pas. Le texte ne quitte pas l'ordinateur.
+
+- Le modèle est téléchargé une fois depuis Hugging Face dans `~/.sknia/modeles` (dossier court : le moteur ONNX refuse les chemins Windows de plus de 260 caractères). Sans connexion, lancez d'abord `node src/cli.js modele`.
+- Il compare le document aux sources web retrouvées, aux pages Wikipédia anglaises correspondantes et à tout le dossier `corpus/`. Pour vérifier une traduction d'un article anglais, placez cet article dans `corpus/`.
+- Une phrase compte seulement si une phrase voisine correspond à la même source. Ces phrases sont signalées à part, sans s'ajouter au taux du CAMES, et le bilan passe en « à vérifier ».
+- Mesure : 66 % des phrases traduites retrouvées, 0,15 % de fausses alertes (voir EVALUATION.md).
+
+## Ruptures de style entre chapitres
+
+Le document est découpé en chapitres (« Chapitre 1 », « Partie II »...), sinon en grandes sections (Introduction, Méthodologie, Résultats...), sinon en blocs de 1 500 mots. Pour chaque partie, le logiciel calcule l'indice IA du modèle stylométrique et compare ses habitudes d'écriture à celles des autres parties. Une partie dont l'indice IA dépasse nettement celui du reste est signalée : 88 % des chapitres IA repérés, 0,3 % de chapitres humains signalés à tort. Un écart de style fort est affiché comme simple information.
+
+## Sources consultées
+
+Wikipédia (fr, en), OpenAlex, HAL, theses.fr (résumés des thèses françaises) et CORE (texte intégral de dépôts en libre accès, clé gratuite à mettre dans `web.coreCle`). L'API de HAL ne cherche que dans les résumés, et ses PDF sont protégés contre les robots : le logiciel ne contourne pas cette protection.
 
 ## Références bibliographiques et citations
 

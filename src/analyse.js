@@ -7,6 +7,8 @@ import { conseils, planReduction, correctionsSures, modeleDeclaration } from './
 import { config } from './config.js';
 import { extraireReferences, verifierReferences, coherenceCitations } from './references.js';
 import { apa, iso690 } from './citations.js';
+import { rupturesStyle } from './ruptures.js';
+import { similitudeSens, sourcesTraduction, modelePresent, telechargerModele } from './semantique.js';
 
 export async function analyserDocument(source, { nomFichier, web = true, approfondi = false, journal = () => {} } = {}) {
   const t0 = Date.now();
@@ -36,6 +38,26 @@ export async function analyserDocument(source, { nomFichier, web = true, approfo
   const sim = comparer(texte, web_.sources, index, { zonesCitations: citations, finProse });
   // Citation prête à l'emploi pour chaque source retrouvée.
   for (const src of sim.sources) if (src.meta) { src.apa = apa(src.meta); src.iso690 = iso690(src.meta); }
+  // Similitude de sens : traductions et paraphrases profondes (modèle multilingue local).
+  let sens = { actif: false, passages: [], rapprochementsIsoles: [], sources: [] };
+  if (cfg.semantique?.actif !== false) {
+    try {
+      if (!modelePresent()) {
+        if (web) { journal('Téléchargement du modèle multilingue (118 Mo, une seule fois)'); await telechargerModele(journal); }
+        else throw new Error('modèle multilingue absent : lancez une analyse avec la recherche web, ou « node src/cli.js modele »');
+      }
+      const enAnglais = web && cfg.web?.actif ? await sourcesTraduction(texte.slice(0, finProse), web_.sources, { journal, max: approfondi ? 150 : 40 }) : [];
+      journal('Similitude de sens (traductions, paraphrases)');
+      sens = await similitudeSens(texte, finProse, citations, [...web_.sources, ...enAnglais], sim.passages, { approfondi, journal });
+      sens.sourcesAnglaises = enAnglais.length;
+    } catch (e) { sens = { actif: false, erreur: e.message, passages: [], rapprochementsIsoles: [], sources: [] }; journal(`Similitude de sens non calculée : ${e.message}`); }
+    const n = sens.passages.reduce((a, p) => a + p.mots, 0);
+    sens.taux = sim.motsTotal ? (100 * n) / sim.motsTotal : 0;
+    sens.tauxTraduction = sim.motsTotal ? (100 * sens.passages.filter(p => p.type === 'traduction').reduce((a, p) => a + p.mots, 0)) / sim.motsTotal : 0;
+    for (const s of sens.sources) if (s.meta) { s.apa = apa(s.meta); s.iso690 = iso690(s.meta); }
+  }
+  journal('Ruptures de style entre les parties');
+  const ruptures = cfg.ruptures?.actif !== false ? rupturesStyle(texte, finProse) : { applicable: false, raison: 'désactivé', parties: [], ruptures: 0 };
   const plan = planReduction(sim);
   const items = conseils(texte, ia, sim);
   const corrige = correctionsSures(texte);
@@ -45,9 +67,11 @@ export async function analyserDocument(source, { nomFichier, web = true, approfo
   return {
     document: { nom: doc.nom, format: doc.format, pages: doc.pages, pagesEstimees: doc.pagesEstimees, mots: sim.motsTotal, bibliographieDetectee: bib >= 0 },
     texte,
-    similarite: { ...sim, documentsCorpus: Object.keys(index.documents).length, requetesWeb: web_.requetes, phrasesTesteesWeb: web_.phrasesTestees || 0, phrasesCandidatesWeb: web_.phrasesCandidates || 0, phrasesTesteesToutesSources: web_.phrasesTesteesToutesSources || 0, webParSource: web_.parSource || {}, webActif: web_.actif, mode: approfondi ? 'approfondi' : 'standard', erreursWeb: web_.erreurs },
+    similarite: { ...sim, documentsCorpus: Object.keys(index.documents).length, requetesWeb: web_.requetes, phrasesTesteesWeb: web_.phrasesTestees || 0, phrasesCandidatesWeb: web_.phrasesCandidates || 0, phrasesTesteesToutesSources: web_.phrasesTesteesToutesSources || 0, webParSource: web_.parSource || {}, webActif: web_.actif, mode: approfondi ? 'approfondi' : 'standard', erreursWeb: web_.erreurs, sourcesInactives: web_.inactives || [] },
     ia,
     references,
+    sens,
+    ruptures,
     verdictCAMES: {
       seuil: seuilCAMES,
       taux: sim.tauxSimilarite,

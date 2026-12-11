@@ -26,6 +26,7 @@ const AIDE = `SknIADetector : similitude et marques d'écriture IA
   corpus                  Réindexe le dossier corpus/ (vos documents de référence).
   calibrer --humain <dossier> --ia <dossier>
                           Ajuste l'indice IA sur des textes d'origine connue et mesure sa précision.
+  modele                  Télécharge le modèle multilingue (118 Mo) qui repère traductions et paraphrases.
   serveur                 Lance l'interface dans le navigateur.
 `;
 
@@ -85,6 +86,12 @@ async function principal() {
       console.log(`Segments : ${r.segmentsApprentissage} pour l'apprentissage, ${r.segmentsTest} pour le test.`);
       console.log(`Sur le test : AUC ${r.aucTest.toFixed(3)}, exactitude ${(100 * r.exactitudeTest).toFixed(1)} %, faux positifs ${r.tauxFauxPositifsTest === null ? 'n.d.' : (100 * r.tauxFauxPositifsTest).toFixed(1) + ' %'}.`);
       console.log('Poids enregistrés dans data/poids-ia.json.');
+      break;
+    }
+    case 'modele': {
+      const { telechargerModele, modelePresent, dossierModeles } = await import('./semantique.js');
+      if (modelePresent()) console.log(`Modèle déjà présent dans ${dossierModeles()}.`);
+      else { await telechargerModele(journal); console.log(`Modèle installé dans ${dossierModeles()}.`); }
       break;
     }
     case 'serveur': await import('./serveur.js'); break;

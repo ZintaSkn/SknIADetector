@@ -19,25 +19,36 @@ export function resume(r) {
     residus: r.ia.residus, marquesParCategorie: r.ia.parCategorie, termesFrequents: r.ia.termesFrequents,
     sources: r.similarite.sources.slice(0, 50).map(({ meta, ...x }) => x),
     references: r.references ? { ...r.references, references: (r.references.references || []).map(({ meta, ...x }) => x) } : null, plan: { ...r.plan, passages: r.plan.passages.length },
+    sens: r.sens ? { taux: r.sens.taux, tauxTraduction: r.sens.tauxTraduction, passages: r.sens.passages.map(({ source, ...x }) => ({ ...x, source: source?.titre })), sources: r.sens.sources.map(({ meta, ...x }) => x), erreur: r.sens.erreur } : null,
+    ruptures: r.ruptures,
+    sens: r.sens ? { taux: r.sens.taux, tauxTraduction: r.sens.tauxTraduction, passages: r.sens.passages.map(({ source, ...x }) => ({ ...x, source: source?.titre })), sources: r.sens.sources.map(({ meta, ...x }) => x), erreur: r.sens.erreur } : null,
+    ruptures: r.ruptures,
     correctionsSures: r.corrections.journal
   };
 }
 
 export const LIB_REF = { confirmee: 'confirmée', divergente: 'à corriger', introuvable: 'introuvable', doi_invalide: 'DOI inexistant', non_verifiee: 'non vérifiée' };
 const p1 = x => x.toFixed(1).replace('.', ',') + ' %';
-const NOMS_SOURCES = { 'wikipedia-fr': 'Wikipédia fr', 'wikipedia-en': 'Wikipédia en', openalex: 'OpenAlex', hal: 'HAL' };
+const NOMS_SOURCES = { 'wikipedia-fr': 'Wikipédia fr', 'wikipedia-en': 'Wikipédia en', openalex: 'OpenAlex', hal: 'HAL', theses: 'theses.fr', core: 'CORE' };
 
 // Bilan de l'analyse : verdict, chiffres clés, couverture réelle de la recherche et actions à mener.
 export function bilan(r) {
   const s = r.similarite, ia = r.ia, plan = r.plan, v = r.verdictCAMES;
   // Une source web interrompue avant la moitié des phrases rend le taux non fiable : jamais « conforme » dans ce cas.
   const sourcesManquantes = Object.entries(s.webParSource || {}).filter(([n, b]) => b.abandon && b.testees < s.phrasesTesteesWeb / 2 && !(n === 'openalex' && /quota/.test(b.abandon))).map(([n]) => NOMS_SOURCES[n] || n);
-  const etat = !v.conforme ? 'irrecevable' : sourcesManquantes.length ? 'incomplet' : s.tauxSimilarite > plan.cible ? 'a_surveiller' : 'conforme';
+  const sens = r.sens || { passages: [], sources: [], taux: 0 };
+  const rupt = r.ruptures || { parties: [] };
+  const partiesIA = rupt.parties.filter(p => p.ruptureIA), partiesStyle = rupt.parties.filter(p => p.ruptureStyle && !p.ruptureIA);
+  // Traductions, paraphrases profondes ou partie d'indice IA atypique : jamais « conforme » sans relecture.
+  const aVerifier = sens.passages.length > 0 || partiesIA.length > 0;
+  let etat = !v.conforme ? 'irrecevable' : sourcesManquantes.length ? 'incomplet' : s.tauxSimilarite > plan.cible ? 'a_surveiller' : 'conforme';
+  if (etat === 'conforme' && aVerifier) etat = 'a_verifier';
   const titre = {
     irrecevable: `Non conforme : similitude de ${p1(s.tauxSimilarite)}, au-dessus du seuil de ${v.seuil} % du CAMES`,
     incomplet: `Analyse incomplète : ${p1(s.tauxSimilarite)} mesuré, mais ${sourcesManquantes.join(', ')} n'${sourcesManquantes.length > 1 ? 'ont' : 'a'} pas pu être consulté${sourcesManquantes.length > 1 ? 's' : ''}`,
     a_surveiller: `Conforme au seuil du CAMES, mais au-dessus de la cible de ${plan.cible} %`,
-    conforme: `Conforme : similitude de ${p1(s.tauxSimilarite)}, sous la cible de ${plan.cible} %`
+    conforme: `Conforme : similitude de ${p1(s.tauxSimilarite)}, sous la cible de ${plan.cible} %`,
+    a_verifier: `Similitude de ${p1(s.tauxSimilarite)} sous la cible, mais ${sens.passages.length ? "des phrases traduites ou paraphrasées d'une source" : 'une partie au style atypique'} restent à vérifier`
   }[etat];
 
   const couverture = [];
@@ -49,6 +60,11 @@ export function bilan(r) {
     }
   }
   couverture.push(`${s.documentsCorpus} document(s) du corpus local comparés en entier.`);
+  for (const x of s.sourcesInactives || []) couverture.push(`${x}.`);
+  if (sens.actif) couverture.push(`Similitude de sens : ${sens.phrasesComparees} phrases sur ${sens.phrasesDocument ?? sens.phrasesComparees} comparées par le modèle multilingue à ${sens.phrasesSources} phrases de sources (dont ${sens.sourcesAnglaises || 0} pages Wikipédia en anglais).`);
+  else if (sens.erreur) couverture.push(`Similitude de sens non calculée : ${sens.erreur}.`);
+  if (rupt.applicable) couverture.push(`Ruptures de style : ${rupt.parties.length} parties comparées (${rupt.methode}).`);
+  else if (rupt.raison) couverture.push(`Ruptures de style non recherchées : ${rupt.raison}.`);
 
   const actions = [];
   if (ia.residus > 0) actions.push(`Supprimer les ${ia.residus} résidu(s) d'outil d'IA (déjà retirés de la version de travail).`);
@@ -67,6 +83,11 @@ export function bilan(r) {
   const C = R.coherence || {};
   if (C.absentesBiblio?.length) actions.push(`Ajouter à la bibliographie ${C.absentesBiblio.length} source(s) citée(s) dans le texte mais absente(s) : ${C.absentesBiblio.slice(0, 5).map(x => x.citation).join(', ')}${C.absentesBiblio.length > 5 ? '...' : ''}.`);
   if (C.jamaisCitees?.length) actions.push(`Citer dans le texte ou retirer ${C.jamaisCitees.length} référence(s) de la bibliographie jamais citée(s).`);
+  const nTrad = sens.passages.filter(p => p.type === 'traduction').length, nPara = sens.passages.length - nTrad;
+  if (nTrad) actions.push(`Vérifier ${nTrad} phrase(s) qui semblent traduites d'une source (${sens.sources.filter(x => x.traductions).slice(0, 3).map(x => x.titre).join(' ; ')}) : une traduction sans citation reste un plagiat ; citer l'original.`);
+  if (nPara) actions.push(`Vérifier ${nPara} phrase(s) au sens très proche d'une source (${sens.sources.filter(x => x.paraphrases).slice(0, 3).map(x => x.titre).join(' ; ')}) : une paraphrase doit aussi citer sa source.`);
+  for (const p of partiesIA) actions.push(`Relire la partie « ${p.titre} » : son indice IA (${p.indiceIA.toFixed(2).replace('.', ',')}) est nettement plus élevé que celui du reste du document (${rupt.indiceIAMedian.toFixed(2).replace('.', ',')}).`);
+  for (const p of partiesStyle) actions.push(`Le style de la partie « ${p.titre} » diffère nettement du reste (${p.ecarts.map(x => x.libelle).join(', ')}) : autre auteur, autre genre (annexe, entretien) ou texte repris ? À relire.`);
   if (!actions.length) actions.push('Aucune action nécessaire sur les sources consultées.');
 
   return {
@@ -74,8 +95,11 @@ export function bilan(r) {
     chiffres: {
       similitude: s.tauxSimilarite, horsCitationsBiblio: s.tauxHorsCitationsBiblio, reformulation: s.tauxReformulation || 0,
       ia: ia.tauxIA, residus: ia.residus, seuilCAMES: v.seuil, cible: plan.cible,
+      sens: sens.taux || 0, traduction: sens.tauxTraduction || 0, phrasesSens: sens.passages.length, partiesAtypiques: partiesIA.length + partiesStyle.length,
       pages: r.document.pages, mots: r.document.mots, duree: r.dureeSecondes
     },
+    sourcesSens: sens.sources.slice(0, 5).map(x => ({ titre: x.titre, url: x.url, type: x.type, traductions: x.traductions, paraphrases: x.paraphrases, apa: x.apa || '' })),
+    parties: (rupt.parties || []).map(p => ({ titre: p.titre, mots: p.mots, indiceIA: p.indiceIA, distance: p.distance, ruptureIA: p.ruptureIA, ruptureStyle: p.ruptureStyle, ecarts: p.ecarts.map(x => x.libelle) })),
     sourcesPrincipales: s.sources.slice(0, 5).map(x => ({ titre: x.titre, url: x.url, type: x.type, pourcentage: x.pourcentage, apa: x.apa || '', iso690: x.iso690 || '' })),
     references: { total: R.total || 0, verifiees: R.verifiees || 0, enLigne: !!R.enLigne, confirmees: R.confirmees || 0, divergentes: R.divergentes || 0, introuvables: R.introuvables || 0, doiInvalides: R.doiInvalides || 0, nonVerifiees: R.nonVerifiees || 0,
       problemes: refsProblemes.slice(0, 30).map(x => ({ statut: x.statut, texte: x.texte.slice(0, 220), detail: x.detail || '' })),
@@ -92,6 +116,7 @@ export function bilanTexte(r) {
     `BILAN : ${b.titre}`,
     `  Similitude ${p1(c.similitude)} (dont reformulations ${p1(c.reformulation)}), hors citations et bibliographie ${p1(c.horsCitationsBiblio)}`,
     `  Marques d'écriture IA ${p1(c.ia)}, résidus d'outil ${c.residus}`,
+    `  Similitude de sens (traductions, paraphrases) ${p1(c.sens)}, dont traductions ${p1(c.traduction)} ; parties au style atypique : ${c.partiesAtypiques}`,
     b.references.total ? `  Références : ${b.references.total} trouvées${b.references.enLigne ? `, ${b.references.confirmees} confirmées, ${b.references.divergentes} divergentes, ${b.references.introuvables} introuvables, ${b.references.doiInvalides} DOI inexistants` : ' (non vérifiées en ligne)'}` + (b.references.problemes.length ? '\n' + b.references.problemes.map(x => `    [${LIB_REF[x.statut]}] ${x.texte}${x.detail ? ' (' + x.detail + ')' : ''}`).join('\n') : '') : '  Aucune bibliographie détectée.',
     `  ${c.pages} pages, ${c.mots.toLocaleString('fr-FR')} mots, analysé en ${Math.round(c.duree)} s`,
     b.sourcesPrincipales.length ? '  Sources principales :\n' + b.sourcesPrincipales.map(x => `    ${p1(x.pourcentage)}  ${x.titre}`).join('\n') : '  Aucune source retrouvée.',

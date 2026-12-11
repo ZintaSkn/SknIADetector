@@ -7,7 +7,7 @@ import JSZip from 'jszip';
 import { RACINE } from '../src/config.js';
 
 const version = JSON.parse(fs.readFileSync(path.join(RACINE, 'package.json'), 'utf8')).version;
-const EXCLUS = [/^node_modules\//, /^rapports\//, /^corpus\//, /^site\//, /^test\/tmp\//, /^data\/etat-maj\.json$/, /^data\/index-corpus\.json$/, /^evaluation\/donnees\/humains\.json$/, /^\.claude\//, /(^|\/)\.git\//];
+const EXCLUS = [/^node_modules\//, /^rapports\//, /^corpus\//, /^site\//, /^test\/tmp\//, /^data\/etat-maj\.json$/, /^data\/index-corpus\.json$/, /^evaluation\/donnees\/humains\.json$/, /^evaluation\/donnees\/theses-bilingues\.json$/, /^data\/index-semantique\.json$/, /^data\/modeles\//, /^modeles\//, /^\.claude\//, /(^|\/)\.git\//];
 const zip = new JSZip();
 const dossier = zip.folder('SknIADetector');
 let n = 0;

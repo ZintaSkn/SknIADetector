@@ -76,6 +76,45 @@ Script : `evaluation/references.js`. 60 références au format APA, sans DOI : 3
 
 La vraie référence manquée est un article indonésien au titre long. Le test est favorable sur un point : les vraies références viennent de Crossref, où le logiciel les cherche en premier. Les références africaines francophones (rapports, thèses, revues non indexées) seront plus souvent « introuvables » ; ce statut demande donc une vérification à la main, pas une conclusion. Un DOI inexistant, lui, est une erreur certaine.
 
+## 3 ter. Traductions et paraphrases (similitude de sens)
+
+Modèle local : paraphrase-multilingual-MiniLM-L12-v2 (50 langues, 118 Mo, sans envoi du texte hors de l'ordinateur). Script : `evaluation/semantique.js`, résultats dans `evaluation/resultats-semantique.json`.
+
+Données : 142 thèses de theses.fr dont l'auteur a rédigé un résumé en français et un en anglais, sur des sujets voisins (Burkina Faso, Sénégal, Côte d'Ivoire, Cameroun, Bénin, Mali, paludisme, agriculture familiale, décentralisation, éducation de base) : 1 354 phrases françaises, 1 370 phrases anglaises.
+
+Règle retenue : une phrase compte si son score dépasse 0,80 (traduction) ou 0,85 (paraphrase dans la même langue) ET si une phrase voisine, à trois phrases au plus, correspond à la même source.
+
+| Mesure, par phrase | Résultat |
+|---|---|
+| Phrases françaises dont la traduction anglaise est retrouvée | 66 % |
+| Fausses alertes « traduction » (comparaison aux résumés anglais des autres thèses) | 0,15 % |
+| Fausses alertes « paraphrase » (comparaison aux résumés français des autres thèses) | 0,15 % |
+
+Les deux résumés d'une thèse ne se traduisent pas toujours phrase à phrase : 66 % est donc un minimum. Les paraphrases profondes n'ont pas pu être mesurées, faute de paires de référence ; seule leur absence de fausses alertes l'a été.
+
+Limite importante : une traduction n'est repérée que si sa source fait partie des textes comparés. Le logiciel y ajoute les pages Wikipédia anglaises équivalentes aux pages françaises trouvées et des pages anglaises cherchées par les noms propres et sigles du document. Pour un article scientifique anglais, il faut le placer dans le dossier `corpus/`. Essai réel : sur quatre phrases traduites de Wikipédia anglais, deux ont été retrouvées ; Wikipédia avait limité les requêtes pendant l'essai.
+
+Ces phrases ne sont pas ajoutées au taux de similitude du CAMES : elles sont signalées à part et le bilan ne peut pas être « conforme » tant qu'il en reste.
+
+## 3 quater. Ruptures de style entre chapitres
+
+Script : `evaluation/ruptures.js`, résultats dans `evaluation/resultats-ruptures.json`. Données : 200 documents de six chapitres, chaque chapitre fait de cinq résumés HAL de sciences humaines et sociales ; un document sur deux a un chapitre remplacé par cinq résumés rédigés par IA. Le modèle stylométrique est réappris à chaque pli sans les textes de test (validation croisée à deux plis).
+
+| Mesure, par chapitre | Résultat |
+|---|---|
+| Chapitres IA repérés | 88 % |
+| Chapitres humains signalés par l'indice IA | 0,3 % |
+| Chapitres humains signalés au total (indice IA ou écart de style) | 1,6 % |
+
+L'écart de style seul (longueur des phrases, ponctuation, vocabulaire) ne repère aucun chapitre IA dans ce test ; il est gardé comme simple information, au seuil où il produit 1,4 % de signalements. Limite : dans ce banc d'essai, chaque chapitre mêle cinq auteurs, alors qu'une vraie thèse n'en a qu'un. Les annexes et les entretiens retranscrits peuvent aussi paraître atypiques.
+
+## 3 quinquies. Nouvelles sources
+
+- theses.fr : recherche dans les notices des thèses françaises, puis comparaison aux résumés français et anglais. Essai réel : une phrase copiée d'un résumé de thèse est retrouvée en 1,5 s.
+- CORE : agrégateur de dépôts en libre accès qui fournit le texte intégral. Il exige une clé gratuite (`web.coreCle` dans `config.json`) ; sans clé, il n'est pas consulté et le rapport le dit. Non testé faute de clé.
+- HAL : son API ne cherche que dans les notices et les résumés (essai fait sur des phrases du corps d'articles : aucune trouvée), et le téléchargement des PDF est protégé contre les robots. Le logiciel ne contourne pas cette protection.
+- OpenEdition, Persée et AJOL n'offrent pas d'interface de recherche ouverte utilisable ici ; une partie de leurs contenus passe par CORE.
+
 ## 4. Formats, volume et vitesse
 
 - Word, PDF, LaTeX (avec `\input`, accents, formules et citations retirées) et texte : 30 essais automatiques, tous réussis (`npm test`).
